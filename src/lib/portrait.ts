@@ -1,6 +1,8 @@
 import { getImage } from "astro:assets";
 import original from "../assets/Portrait_hrn.png";
+// import foreground from "../assets/Portrait_hrn.png";
 import foreground from "../assets/Portrait_hrn_nobg.png";
+// import original from "../assets/Portrait_hrn_nobg.png";
 export { original as portrait };
 export { foreground as introPortrait };
 export const posterSizes = "min(104vw, calc((98vh - min(18.5vw, 8.5vh)) / 1.5), 1050px)";

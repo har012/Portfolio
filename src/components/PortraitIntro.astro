@@ -106,7 +106,7 @@ const introName = "Harshith R N";
       clearTimeout(glitchTimer);
       const clearLetters = () => letters.forEach(letter => letter.removeAttribute("data-glitch"));
       clearLetters();
-      if (!dialog.open || dialog.dataset.phase === "exit" || document.hidden || reduced.matches) return;
+      if (!dialog.open || ["frame", "gather"].includes(dialog.dataset.opening) || dialog.dataset.phase === "exit" || document.hidden || reduced.matches) return;
       let pass = 0, beat = 0;
       function step() {
         clearLetters();
@@ -151,11 +151,31 @@ const introName = "Harshith R N";
       count.textContent = next + "%";
       dialog.style.setProperty("--progress", next / 100);
     }
+    const frameEnd = 1400;
+    const stages = [["frame", frameEnd], ["gather", 4100], ["characters", 4900], ["flow", 6700]];
+    function stageOpening(ms) {
+      let start = 0;
+      for (const [stage, end] of stages) {
+        if (!reduced.matches && ms < end) {
+          if (dialog.dataset.opening !== stage) {
+            dialog.dataset.opening = stage;
+            if (stage === "characters") syncNameGlitch();
+          }
+          dialog.dispatchEvent(new CustomEvent("opening-progress", { detail: (ms - start) / (end - start) }));
+          return;
+        }
+        start = end;
+      }
+      dialog.dataset.opening = "settled";
+    }
     function advance(now) {
       if (!dialog.open || dialog.dataset.phase !== "hold" || document.hidden)
         return;
       if (lastTick !== null) elapsed += now - lastTick;
       lastTick = now;
+      if (dialog.dataset.opening === "frame" && !frame.querySelector("img").complete)
+        elapsed = Math.min(elapsed, frameEnd - 1);
+      if (dialog.dataset.opening !== "settled") stageOpening(elapsed);
       const next = Math.min(100, 1 + Math.floor((elapsed * 99) / duration));
       if (next !== percent) showPercent(next);
       if (elapsed < duration + fullHold) {
@@ -181,6 +201,7 @@ const introName = "Harshith R N";
       enter.hidden = true;
       showPercent(1);
       dialog.dataset.phase = "hold";
+      stageOpening(0);
       document.documentElement.classList.add("intro-active");
       dialog.showModal();
       signal();
@@ -294,6 +315,33 @@ const introName = "Harshith R N";
     position: relative;
     isolation: isolate;
     background: black;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-opening="frame"] .intro-shell::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      box-sizing: border-box;
+      border: 1px solid #d14750;
+      background: #c70f1f;
+      border-radius: 25px;
+      pointer-events: none;
+      animation: frame-arrival 1.4s cubic-bezier(.25,.75,.25,1) both;
+    }
+    @keyframes frame-arrival {
+      0%, 55% { width: 82%; height: 82%; }
+      0% { transform: translate(-50%, calc(-50vh - 100%)); }
+      55% { transform: translate(-50%, -50%); background: #720e1a; border-color: #7c242e; }
+      100% { width: 100%; height: 100%; transform: translate(-50%, -50%); background: black; border-color: transparent; }
+    }
+    #intro-title, .print { transition: opacity .45s ease-out; }
+    [data-opening="frame"] #intro-title,
+    [data-opening="frame"] .print,
+    [data-opening="gather"] .print { opacity: 0; }
+    [data-opening="frame"] .print, [data-opening="gather"] .print { pointer-events: none; }
+    [open] .intro-foot { animation: counter-arrival .75s ease-out both; }
+    @keyframes counter-arrival { from { opacity: 0; } to { opacity: 1; } }
   }
   #intro-title {
     position: absolute;

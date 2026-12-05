@@ -17,6 +17,7 @@ test("stationary particle cells cover every pixel exactly once", async ({ page }
     route.fulfill({ contentType: "image/png", body: Buffer.from(gray, "base64") }));
   await page.goto("/");
   await page.locator("#poster").evaluate(el => (el as HTMLImageElement).decode());
+  await expect(page.locator("#portrait-intro")).toHaveAttribute("data-opening", /flow|settled/, { timeout: 8000 });
   const frame = page.locator("#portrait-frame");
   const box = (await frame.boundingBox())!;
   const clip = { x: Math.ceil(box.x + 50), y: Math.ceil(box.y + 1), width: Math.floor(box.width - 52), height: 460 };
@@ -45,6 +46,7 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   await page.keyboard.press("PageDown");
   await expect(intro).toHaveAttribute("data-phase", "hold");
   if (info.project.name === "chromium-desktop") {
+    await expect(intro).toHaveAttribute("data-opening", /characters|flow|settled/, { timeout: 8000 });
     const frame = page.locator("#portrait-frame");
     const box = (await frame.boundingBox())!;
     const x = box.x + box.width * 0.52,
