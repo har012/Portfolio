@@ -6,12 +6,6 @@ const candidates = await posterImages();
 
 <dialog id="portrait-intro" aria-labelledby="intro-title">
   <div class="intro-shell">
-    <div class="intro-top">
-      <span>Three Ways of Seeing</span><button
-        id="skip-intro"
-        type="button"
-        autofocus>Skip intro <span aria-hidden="true">&#8599;</span></button>
-    </div>
     <div id="portrait-frame" class="print">
       <template id="intro-print">
         <picture>
@@ -39,14 +33,17 @@ const candidates = await posterImages();
     <div class="intro-foot">
       <span id="intro-title">Harshith R N</span>
       <div class="intro-clock">
-        <small class="gesture-hint"
-          ><span>Move</span><span>Touch</span> to scatter</small
-        >
         <div class="intro-slot">
           <span id="intro-count" aria-label="Opening portfolio">1%</span>
-          <button id="enter-portfolio" type="button" hidden
-            >Scroll <span aria-hidden="true">&#8595;</span></button
-          >
+          <button id="enter-portfolio" type="button" hidden>
+            Scroll
+            <span class="scroll-icon" aria-hidden="true">
+              <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+                <path d="M8 3v13m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
         </div>
         <i aria-hidden="true"></i>
       </div>
@@ -174,7 +171,6 @@ const candidates = await posterImages();
       }
     });
     enter.onclick = leave;
-    document.getElementById("skip-intro").onclick = close;
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       close();
@@ -223,7 +219,6 @@ const candidates = await posterImages();
     isolation: isolate;
     background: black;
   }
-  .intro-top,
   .intro-foot {
     position: absolute;
     z-index: 2;
@@ -231,28 +226,7 @@ const candidates = await posterImages();
     right: var(--gutter);
     display: flex;
     justify-content: space-between;
-    align-items: center;
     gap: 15px;
-  }
-  .intro-top {
-    top: max(24px, env(safe-area-inset-top));
-    padding-bottom: 16px;
-    border-bottom: 1px solid #30312e;
-  }
-  .intro-top > span {
-    font: italic clamp(20px, 2vw, 28px) var(--serif);
-  }
-  .intro-top button {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: 14px var(--sans);
-    padding: 8px 1px 8px 12px;
-  }
-  .intro-top button span {
-    margin-left: 8px;
-  }
-  .intro-foot {
     bottom: max(5vh, env(safe-area-inset-bottom));
     align-items: flex-end;
   }
@@ -264,40 +238,60 @@ const candidates = await posterImages();
     font: clamp(21px, 2.4vw, 38px) / 1 var(--mono);
     font-variant-numeric: tabular-nums;
   }
-  .gesture-hint {
-    display: block;
-    color: #b7b8af;
-    font: 10px/1.4 var(--mono);
-    letter-spacing: 0.04em;
-    margin-bottom: 5px;
-  }
-  .gesture-hint span + span {
-    display: none;
-  }
-  @media (hover: none) {
-    .gesture-hint span:first-child {
-      display: none;
-    }
-    .gesture-hint span + span {
-      display: inline;
-    }
-  }
   .intro-slot {
-    height: 1.45em;
+    height: max(48px, 1.45em);
     display: flex;
     align-items: center;
   }
-  #enter-portfolio {
-    font: inherit;
+  #enter-portfolio:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font: italic clamp(22px, 2vw, 30px)/1 var(--serif);
     color: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
+    background: #101010;
+    border: 1px solid #5c5658;
+    border-radius: 99px;
+    padding: 5px 5px 5px 15px;
+    min-height: 44px;
     cursor: pointer;
+    transition: background-color .2s, border-color .2s;
   }
-  #enter-portfolio span {
-    font-size: 0.8em;
-    color: #e5a5b2;
+  #enter-portfolio:is(:hover, :focus-visible) {
+    border-color: #e5a5b2;
+    background: #241e20;
+  }
+  .scroll-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e5a5b2;
+    color: #20171a;
+  }
+  [data-phase="ready"] .intro-clock i {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-phase="ready"] #enter-portfolio {
+      animation: reveal-scroll .45s ease-out both;
+    }
+    [data-phase="ready"] .scroll-icon svg {
+      animation: scroll-arrow 2.6s ease-in-out .5s infinite;
+    }
+    @keyframes reveal-scroll {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scroll-arrow {
+      0%, 48%, 100% { opacity: 1; transform: translateY(0); }
+      68% { opacity: 0; transform: translateY(12px); }
+      69% { opacity: 0; transform: translateY(-12px); }
+      88% { opacity: 1; transform: translateY(0); }
+    }
   }
   .intro-clock i {
     display: block;
@@ -315,7 +309,7 @@ const candidates = await posterImages();
   }
   .print {
     position: absolute;
-    width: min(94vw, 54vh, 650px);
+    width: min(108vw, 67vh, 920px);
     aspect-ratio: 2/3;
     left: 50%;
     top: 49%;
@@ -355,12 +349,6 @@ const candidates = await posterImages();
     }
   }
   @media (max-height: 450px) {
-    .print {
-      width: 53vh;
-    }
-    .intro-top {
-      top: 8px;
-    }
     .intro-foot {
       bottom: 16px;
     }

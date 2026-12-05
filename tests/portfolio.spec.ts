@@ -68,7 +68,7 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   await page.getByRole("button", { name: "Replay portrait" }).click();
   await expect(intro).toBeVisible();
   await expect(count).toHaveText(/^[1-9]%$/);
-  await page.getByRole("button", { name: "Skip intro" }).click();
+  await page.keyboard.press("Escape");
   await expect(intro).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Replay portrait" }),
@@ -206,7 +206,7 @@ test("WebGL fallback and accessible navigation", async ({ page }) => {
     } as typeof original;
   });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Skip intro" })).toBeFocused();
+  await expect(page.locator("#portrait-intro")).toBeFocused();
   await expect(page.locator("#poster")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog")).toBeHidden();
