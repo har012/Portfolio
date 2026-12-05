@@ -1,0 +1,237 @@
+import { test, expect } from "@playwright/test";
+
+test("portrait, reversible opening, direct flight replay and keyboard scrub", async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const intro = page.locator("#portrait-intro");
+  await expect(intro).toHaveAttribute("open", "");
+  await expect(intro.locator("#poster")).toHaveCount(1);
+  await expect(page.locator("#portrait #poster")).toHaveCount(0);
+  const count = page.locator("#intro-count");
+  const enter = page.getByRole("button", { name: "Scroll", exact: true });
+  await expect(count).toHaveText(/^\d+%$/);
+  const slot = await page.locator(".intro-slot").boundingBox();
+  await page.keyboard.press("PageDown");
+  await expect(intro).toHaveAttribute("data-phase", "hold");
+  if (info.project.name === "chromium-desktop") {
+    const frame = page.locator("#portrait-frame");
+    const box = (await frame.boundingBox())!;
+    const x = box.x + box.width * 0.52,
+      y = box.y + box.height * 0.56;
+    await page.mouse.move(x, y);
+    await expect(frame).toHaveAttribute("data-live", "true");
+    await page.waitForTimeout(1800);
+    const clip = {
+      x: Math.round(x - 85),
+      y: Math.round(y - 85),
+      width: 170,
+      height: 170,
+    };
+    const rest = await page.screenshot({ clip });
+    await page.mouse.move(x + 15, y - 10);
+    await page.waitForTimeout(100);
+    expect((await page.screenshot({ clip })).equals(rest)).toBe(false);
+    await page.waitForTimeout(1800);
+    expect((await page.screenshot({ clip })).equals(rest)).toBe(true);
+  }
+  await expect(count).toHaveText("100%", { timeout: 15000 });
+  await expect(enter).toBeVisible();
+  await page.waitForTimeout(850);
+  await expect(intro).toHaveAttribute("data-phase", "ready");
+  expect(await page.locator(".intro-slot").boundingBox()).toEqual(slot);
+  if (info.project.name.endsWith("touch")) {
+    await intro.evaluate((el) => {
+      for (const [type, y] of [
+        ["touchstart", 500],
+        ["touchend", 380],
+      ] as const) {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.assign(event, {
+          touches: type === "touchstart" ? [{ clientX: 100, clientY: y }] : [],
+          changedTouches: [{ clientX: 100, clientY: y }],
+        });
+        el.dispatchEvent(event);
+      }
+    });
+  } else if (info.project.name.startsWith("chromium")) {
+    await page.mouse.wheel(0, 160);
+  } else {
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(intro).toBeHidden();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator("#name")).toBeVisible();
+  await expect(page.locator(".primary")).toBeInViewport();
+  await page.getByRole("button", { name: "Replay portrait" }).click();
+  await expect(intro).toBeVisible();
+  await expect(count).toHaveText(/^[1-9]%$/);
+  await page.getByRole("button", { name: "Skip intro" }).click();
+  await expect(intro).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Replay portrait" }),
+  ).toBeFocused();
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.24));
+  await expect(page.locator("html")).toHaveClass(/motion-name/);
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.67));
+  await page.setViewportSize(
+    info.project.name.endsWith("touch")
+      ? { width: 400, height: 844 }
+      : { width: 1260, height: 800 },
+  );
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator("#name")).toBeInViewport();
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.27));
+  await page.locator(".primary").click();
+  await expect(page).toHaveURL(/#flight$/);
+  await expect(page.locator("#chapter-number")).toHaveText("03");
+  await expect(page.locator("#name")).toBeInViewport();
+  const replay = page.getByRole("button", { name: "Replay the flight" });
+  await replay.focus();
+  await page.keyboard.press("Enter");
+  const slider = page.getByRole("slider");
+  await expect(slider).toBeVisible();
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#flight output")).toHaveText(/00:01/);
+  await page.locator('#flight a[href="/projects/aquaairx/"]').click();
+  await expect(page.locator("h1")).toHaveText("AquaAirX Autonomous Systems");
+  const flightIsland = page.locator('astro-island[component-url*="Flight."]');
+  await replay.scrollIntoViewIfNeeded();
+  await expect(flightIsland).not.toHaveAttribute("ssr", "");
+  await replay.click();
+  await expect(slider).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#chapter-number")).toHaveText("03");
+  await expect(flightIsland).not.toHaveAttribute("ssr", "");
+  await page.goForward();
+  await expect(page.locator("h1")).toHaveText("AquaAirX Autonomous Systems");
+  expect(errors).toEqual([]);
+});
+
+test("delayed evidence, native project disclosure and the legal merge", async ({
+  page,
+}) => {
+  await page.goto("/#sentinel");
+  await expect(page.locator("#chapter-number")).toHaveText("04");
+  const chart = page.locator(".histogram"),
+    before = await chart.innerHTML();
+  const reveal = page.getByRole("button", { name: "Reveal outcomes" });
+  await reveal.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".outcome")).toContainText("5 observed failures");
+  expect(await chart.innerHTML()).toBe(before);
+  await page.locator(".batch select").selectOption("0");
+  await expect(page.locator(".outcome")).toHaveCount(0);
+  await reveal.click();
+  await expect(page.locator(".outcome")).toContainText("1 observed failures");
+  const entry = page.locator("#react-2048"),
+    summary = entry.locator("summary");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await entry.getByRole("button", { name: "Slide left" }).click();
+  await expect(entry.locator(".tiles")).toHaveAttribute(
+    "aria-label",
+    "4, 4, empty, empty",
+  );
+  await entry.getByRole("button", { name: "Reset tiles" }).click();
+  await expect(entry.locator(".tiles")).toHaveAttribute(
+    "aria-label",
+    "2, 2, 2, 2",
+  );
+  await summary.focus();
+  const y = await page.evaluate(() => scrollY);
+  await page.keyboard.press("Enter");
+  await expect(summary).toBeFocused();
+  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(10);
+  await page.locator("#chapters-menu summary").click();
+  await page.locator('#chapters-menu a[href="#contact"]').click();
+  await expect(page.locator("#chapter-number")).toHaveText("06");
+  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+});
+
+test("static and reduced-motion access, direct URLs, reflow", async ({
+  page,
+  browser,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#flight");
+  const pos = await page.locator("#flight output").innerText();
+  await page.waitForTimeout(850);
+  await expect(page.locator("#flight output")).toHaveText(pos);
+  await page.getByRole("button", { name: "Replay the flight" }).click();
+  await expect(page.getByRole("slider")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 700 });
+  // WebKit dispatches the resize before the next media-query layout pass.
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const staticPage = await context.newPage();
+  await staticPage.goto(process.env.TEST_URL || "http://localhost:4321");
+  await staticPage.getByRole("link", { name: "Explore my work" }).click();
+  await staticPage.locator("#flight .linkline").click();
+  await expect(
+    staticPage.getByRole("heading", { name: "My contribution" }),
+  ).toBeVisible();
+  await context.close();
+  for (const path of ["/llms.txt", "/about.md", "/projects/ml-sentinel.md"]) {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain(
+      path.endsWith(".md") ? "text/markdown" : "text/plain",
+    );
+    expect((await response.text()).startsWith("# ")).toBeTruthy();
+  }
+  expect((await request.get("/missing-case/")).status()).toBe(404);
+});
+
+test("WebGL fallback and accessible navigation", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...args: unknown[]
+    ) {
+      if (type.includes("webgl")) return null;
+      return Reflect.apply(original, this, [type, ...args]);
+    } as typeof original;
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Skip intro" })).toBeFocused();
+  await expect(page.locator("#poster")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toBeHidden();
+  await page.locator(".primary").click();
+  await expect(page.locator("#flight h2")).toBeInViewport();
+});
+
+test("walker articulates, reverses and plants its feet", async ({ page }) => {
+  await page.goto("/#flight");
+  const walker = page.locator("#walker");
+  await expect(walker).toHaveAttribute("src", /idle.*\.png/);
+  const poses = new Set<string>();
+  for (let i = 0; i < 14; i++) {
+    await page.evaluate(() => scrollBy(0, 50));
+    await page.waitForTimeout(50);
+    const frame = await walker.getAttribute("src");
+    if (frame?.includes("step-")) poses.add(frame);
+  }
+  expect(poses.size).toBeGreaterThan(3);
+  await page.evaluate(() => scrollBy(0, -170));
+  await expect(walker).toHaveAttribute("data-facing", "left");
+  await expect(walker).toHaveAttribute("src", /idle.*\.png/);
+  await page.waitForTimeout(160);
+  await expect(walker).toHaveAttribute("src", /idle.*\.png/);
+  expect(
+    await walker.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+  ).toBeGreaterThan(0);
+});

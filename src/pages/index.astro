@@ -1,0 +1,421 @@
+---
+import Page from "../layouts/Page.astro";
+import Header from "../components/Header.astro";
+import PortraitIntro from "../components/PortraitIntro.astro";
+import Hero from "../components/Hero.astro";
+import Walker from "../components/Walker.astro";
+import Terrain from "../components/Terrain.astro";
+import Flight from "../components/Flight";
+import Sentinel from "../components/Sentinel";
+import SmallExhibit from "../components/SmallExhibit";
+import Court from "../components/Court.astro";
+import profile from "../data/profile.json";
+import archive from "../data/archive.json";
+import { projects, source, projectPath, caseSection } from "../lib/content";
+import "../styles/exhibits.css";
+const records = await projects();
+const shots = [
+  ["Wide", "An empty court from the sideline."],
+  ["Detail", "A close look at the worn paint."],
+  ["Unusual angle", "Low down, where two painted lines meet."],
+];
+---
+
+<Page
+  title="Harshith R N — Three Ways of Seeing"
+  description={profile.headline + " " + profile.affiliation}
+  home
+  ><PortraitIntro /><Header /><main id="main">
+    <Hero />
+    <section id="background" class="chapter wider">
+      <div class="inner">
+        <div class="eyebrow"><i>02 / 06</i> &nbsp; Background</div><h2>
+          A wider view
+        </h2><div class="bio-grid">
+          <p>{profile.bio}</p><ol class="timeline">
+            {
+              profile.timeline.map(([date, place, role]) => (
+                <li>
+                  <>
+                    <span class="mono">{date}</span>
+                    <div>
+                      <>
+                        <strong>{place}</strong>
+                        <small>{role}</small>
+                      </>
+                    </div>
+                  </>
+                </li>
+              ))
+            }
+          </ol>
+        </div><Terrain />
+      </div>
+    </section>
+    <section id="flight" class="chapter">
+      <div class="inner">
+        <div class="eyebrow"><i>03 / 06</i> &nbsp; Professional work</div><h2>
+          Following a flight
+        </h2><div class="spread">
+          <Flight client:visible={{ rootMargin: "250px" }} /><div class="prose">
+            <div class="eyebrow">AquaAirX Autonomous Systems</div><h3>
+              One point, two views.
+            </h3><p>
+              In flight, the newest dot tells an operator where the aircraft is.
+              After landing, that same dot becomes a moment the team can
+              revisit.
+            </p><p>
+              I worked on Node.js/WebSocket telemetry, React/Redux operator
+              views and Qt/QML interfaces. Geospatial analysis and
+              Python-assisted reporting helped us read the flight again.
+            </p><a class="linkline" href={projectPath("aquaairx")}
+              >Read the case study ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="sentinel" class="chapter sentinel">
+      <div class="inner">
+        <div class="eyebrow"><i>04 / 06</i> &nbsp; Public projects</div><h2>
+          Looking again
+        </h2><div class="spread">
+          <Sentinel client:visible={{ rootMargin: "250px" }} /><div
+            class="prose"
+          >
+            <div class="eyebrow">ML Sentinel</div><h3>
+              When the labels arrive.
+            </h3><p>
+              I monitor a synthetic milling-machine classifier. A change in
+              predicted risk tells me where to investigate. Until the outcomes
+              arrive, I can’t count missed failures.
+            </p><p>
+              <strong>Full saved evaluation.</strong> Across 2,000 held-out records,
+              the model detected 28 of 39 failures, with eight false positives. The
+              interactive chart uses an illustrative batch.
+            </p><div class="chapter-links">
+              <a class="linkline" href={source("ml-sentinel").url}
+                >Inspect training.json ↗</a
+              ><a href={projectPath("ml-sentinel")}>Case study ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="project-index">
+          <h3>Project index</h3>{
+            records.slice(2).map((p) => (
+              <details class="project-entry" id={p.id}>
+                <>
+                  <summary>
+                    <>
+                      <span class="project-title">{p.data.title}</span>
+                      <span class="category mono">{p.data.category}</span>
+                      <span class="plus" aria-hidden="true" />
+                    </>
+                  </summary>
+                  <div class="entry-content">
+                    <>
+                      <div>
+                        <>
+                          <h4>{p.data.question}</h4>
+                          <p>{p.data.role}</p>
+                          <p>{caseSection(p.body, "A technical decision")}</p>
+                          <p>{caseSection(p.body, "Result and limits")}</p>
+                          <div class="chapter-links">
+                            <>
+                              <a href={projectPath(p.id)}>Read case study ↗</a>
+                              <a href={source(p.id).url}>
+                                {source(p.id).label} ↗
+                              </a>
+                            </>
+                          </div>
+                        </>
+                      </div>
+                      <SmallExhibit id={p.id} client:visible />
+                    </>
+                  </div>
+                </>
+              </details>
+            ))
+          }<details class="archive">
+            <summary>Wider archive <span aria-hidden="true">↘</span></summary
+            ><div>
+              {
+                archive.map(([name, repo]) => (
+                  <a href={profile.github + "/" + repo}>{name} ↗</a>
+                ))
+              }
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="spectra" class="chapter">
+      <div class="inner">
+        <div class="eyebrow"><i>05 / 06</i> &nbsp; Outside engineering</div><h2>
+          One object, three perspectives
+        </h2><p>
+          I founded Spectra Photography &amp; Videography Club at IIT Roorkee’s
+          Saharanpur campus. Our challenge starts with one familiar object.
+          Photograph its surroundings, move in for a detail, then find an angle
+          you’ve never tried. A phone is enough.
+        </p>
+        <div class="shoot">
+          <div class="figure-info">
+            <span>Planned shoot</span><span>Saharanpur · Campus court</span>
+          </div><div class="frames">
+            {
+              shots.map(([title, text], i) => (
+                <figure>
+                  <>
+                    <Court index={i} />
+                    <figcaption>
+                      <em>{title}</em>
+                      {text}
+                    </figcaption>
+                  </>
+                </figure>
+              ))
+            }
+          </div>
+        </div><p>
+          As General Secretary for Sports Affairs, I organized Department Cup
+          ’26 around fixtures and shared court time. These sketches are my shot
+          list for the court after the games.
+        </p><div class="chapter-links creative">
+          <a href="https://www.instagram.com/iam_hrn_/">Instagram ↗</a><a
+            href="https://www.youtube.com/@TheGamebaaz/streams"
+            >Gaming streams ↗</a>
+        </div>
+      </div>
+    </section>
+    <section id="contact" class="chapter contact">
+      <div class="inner">
+        <div class="eyebrow"><i>06 / 06</i> &nbsp; Contact</div><h2>
+          Get in touch
+        </h2><p class="closing">{profile.contact}</p><p>{profile.open}</p><div
+          class="chapter-links"
+        >
+          <a class="action" href={"mailto:" + profile.email}
+            >{profile.email} ↗</a
+          ><a href={profile.linkedin}>LinkedIn ↗</a><a href={profile.github}
+            >GitHub ↗</a>
+        </div><svg class="twig" viewBox="0 0 280 140" aria-hidden="true"
+          ><g fill="none" stroke="#545650"
+            ><path
+              d="M0 132Q115 117 241 28M117 96q20-25 23-55m42 21q31 9 71-1m-36-18q1-20 12-35"
+              stroke-width="1.5"></path></g
+          ><g transform="translate(243,26)"
+            ><g class="blossom" fill="#873f50"
+              >{
+                [0, 72, 144, 216, 288].map((a) => (
+                  <ellipse
+                    cy="-5"
+                    rx="3.5"
+                    ry="6"
+                    transform={"rotate(" + a + ")"}
+                  />
+                ))
+              }</g
+            ></g
+          ></svg
+        ><footer>
+          <a href="#flight">← Return to selected work</a><a href="/llms.txt"
+            >Markdown index ↗</a>
+        </footer>
+      </div>
+    </section>
+  </main><Walker /></Page
+>
+<script>
+  import "../scripts/navigation";
+</script>
+<style>
+  .wider {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  .bio-grid,
+  .spread,
+  .entry-content {
+    display: grid;
+    grid-template-columns: 1.16fr 0.84fr;
+    gap: clamp(32px, 7vw, 125px);
+    align-items: start;
+  }
+  .bio-grid > p {
+    font-size: clamp(21px, 2.1vw, 34px);
+    line-height: 1.45;
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 125px 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #c3c3b8;
+  }
+  .timeline small {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.4;
+    color: var(--graphite);
+  }
+  .prose h3 {
+    margin: 12px 0 18px;
+  }
+  .prose p,
+  .entry-content p {
+    margin: 12px 0;
+  }
+  .prose .linkline,
+  .prose .chapter-links {
+    display: inline-flex;
+    margin-top: 12px;
+  }
+  .sentinel {
+    background: #eae9e0;
+  }
+  .project-index {
+    margin-top: 85px;
+  }
+  .project-index h3 {
+    margin-bottom: 24px;
+  }
+  .project-entry {
+    border-top: 1px solid #b9bcaf;
+  }
+  .project-entry summary,
+  .archive summary {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    padding: 22px 0;
+    gap: 20px;
+  }
+  .project-entry summary::-webkit-details-marker,
+  .archive summary::-webkit-details-marker {
+    display: none;
+  }
+  .project-title {
+    font: clamp(25px, 3vw, 44px) / 1.1 var(--serif);
+    flex: 1;
+  }
+  .category {
+    color: var(--graphite);
+  }
+  .plus:after {
+    content: "+";
+    font: 24px var(--mono);
+  }
+  [open] > summary .plus:after {
+    content: "−";
+  }
+  .entry-content {
+    padding: 5px 0 26px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .entry-content h4 {
+    font: 29px var(--serif);
+  }
+  .entry-content .chapter-links {
+    font-size: 14px;
+  }
+  .archive {
+    border-top: 1px solid #b9bcaf;
+  }
+  .archive div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 25px;
+  }
+  .shoot {
+    margin: 38px 0 26px;
+    padding: 12px;
+    border: 1px solid #b9bcaf;
+  }
+  .shoot .figure-info {
+    padding: 0 0 12px;
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .frames figcaption {
+    padding: 10px 4px;
+    line-height: 1.5;
+  }
+  .frames em {
+    font: 26px var(--serif);
+    display: block;
+  }
+  .creative {
+    margin-top: 16px;
+  }
+  .contact {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 90px;
+  }
+  .contact .closing {
+    font: clamp(28px, 3.5vw, 52px) / 1.12 var(--serif);
+    max-width: 25ch;
+    margin: 10px 0 22px;
+  }
+  .contact .chapter-links {
+    margin: 26px 0 75px;
+  }
+  .blossom {
+    transform: scale(0.7);
+    transition: transform 0.65s var(--ease);
+  }
+  :global(html.at-end) .blossom {
+    transform: scale(1);
+  }
+  .twig {
+    width: min(25%, 360px);
+    position: absolute;
+    right: var(--gutter);
+    bottom: 185px;
+    pointer-events: none;
+  }
+  .contact footer {
+    border-top: 1px solid #b9bcaf;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 20px;
+    font-size: 14px;
+  }
+  @media (max-width: 760px) {
+    .bio-grid,
+    .spread,
+    .entry-content {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .category {
+      display: none;
+    }
+    .frames {
+      grid-template-columns: 1fr;
+    }
+    .timeline li {
+      grid-template-columns: 105px 1fr;
+    }
+    .twig {
+      opacity: 0.65;
+      bottom: 145px;
+    }
+    .contact .chapter-links {
+      margin-bottom: 95px;
+    }
+    .entry-content {
+      gap: 12px;
+    }
+    .project-entry summary {
+      padding: 18px 0;
+    }
+  }
+</style>

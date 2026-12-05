@@ -1,0 +1,44 @@
+---
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { projects, source } from "../../lib/content";
+import Flight from "../../components/Flight";
+import Sentinel from "../../components/Sentinel";
+import SmallExhibit from "../../components/SmallExhibit";
+import "../../styles/exhibits.css";
+export async function getStaticPaths() {
+  return (await projects()).map((p) => ({
+    params: { slug: p.id },
+    props: { record: p },
+  }));
+}
+const { record } = Astro.props,
+  { Content } = await render(record),
+  evidence = source(record.id);
+---
+
+<Page
+  title={record.data.title + " — Harshith R N"}
+  description={record.data.description}
+  ><header class="case-head">
+    <a href="/">Harshith R N</a><a href="/#flight">Selected work ↗</a>
+  </header><main id="main" class="article">
+    <div class="eyebrow">{record.data.category}</div><h1>
+      {record.data.title}
+    </h1><p>{record.data.question}</p><p class="role">{record.data.role}</p>{
+      record.id === "aquaairx" ? (
+        <Flight client:visible />
+      ) : record.id === "ml-sentinel" ? (
+        <Sentinel client:visible />
+      ) : (
+        <SmallExhibit id={record.id} client:visible />
+      )
+    }<Content /><footer>
+      <a href={evidence.url}>{evidence.label} ↗</a><a
+        href={"/projects/" + record.id + ".md"}>Read as Markdown</a>
+    </footer>
+  </main><footer class="case-footer">
+    <a href="/#sentinel">← Project index</a><a href="/llms.txt"
+      >Markdown index</a>
+  </footer></Page
+>

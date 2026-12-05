@@ -1,0 +1,27 @@
+{
+  "name": "Harshith R N",
+  "headline": "Software engineer building real-time applications and applied ML tools.",
+  "affiliation": "M.Tech · IIT Roorkee",
+  "bio": "I’m a software engineer from Shivamogga. At AquaAirX, I helped a team follow a drone during a flight test and revisit the data after it landed. Now I study Applied Mathematics and Scientific Computing at IIT Roorkee.",
+  "interests": "At the Saharanpur campus, I founded Spectra Photography & Videography Club and serve as General Secretary for Sports Affairs. Away from the screen, I take photographs, travel and edit video.",
+  "open": "I’m open to software engineering, backend, full-stack and applied AI/ML opportunities.",
+  "contact": "If you’re building tools for people who work with live data, I’d like to hear about it.",
+  "email": "harshith.rrn9@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/harshith-r-n-18baa2243/",
+  "github": "https://github.com/har012",
+  "timeline": [
+    ["Home", "Shivamogga", "Karnataka, India"],
+    [
+      "2020 — 2024",
+      "IIIT Dharwad",
+      "B.Tech in Computer Science and Engineering"
+    ],
+    ["Jun — Sep 2024", "AquaAirX", "Software Developer Intern"],
+    ["Sep 2024 — Nov 2025", "AquaAirX", "Software Development Engineer I"],
+    [
+      "From 2026",
+      "IIT Roorkee",
+      "M.Tech in Applied Mathematics and Scientific Computing"
+    ]
+  ]
+}

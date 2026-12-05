@@ -1,0 +1,100 @@
+---
+interface Props {
+  variant?: "hero" | "map";
+}
+const { variant = "hero" } = Astro.props;
+function contours(
+  cx: number,
+  cy: number,
+  rotation: number,
+  count: number,
+  sx: number,
+  sy: number,
+) {
+  return Array.from({ length: count }, (_, i) => {
+    const r = 40 + i * 9,
+      pts = [];
+    for (let k = 0; k <= 90; k++) {
+      const t = (Math.PI * 2 * k) / 90;
+      const lobe =
+        1 +
+        0.115 * Math.sin(3 * t + 0.002 * r) +
+        0.07 * Math.cos(5 * t + 0.3) +
+        0.034 * Math.sin(8 * t - 0.003 * r);
+      const x = r * sx * lobe * Math.cos(t),
+        y = r * sy * lobe * Math.sin(t);
+      pts.push(
+        (cx + x * Math.cos(rotation) - y * Math.sin(rotation)).toFixed(1) +
+          "," +
+          (cy + x * Math.sin(rotation) + y * Math.cos(rotation)).toFixed(1),
+      );
+    }
+    return "M" + pts.join("L") + "Z";
+  });
+}
+const banks = [
+  { x: -67, y: 360, angle: -0.39, sx: 1.65, sy: 0.81, count: 31 },
+  { x: 1485, y: 185, angle: -0.7, sx: 1.7, sy: 1.01, count: 36 },
+];
+---
+
+<svg
+  class={"contours " + variant}
+  viewBox="0 0 1440 620"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  ><defs
+    >{
+      banks.map((b, i) => (
+        <path id={"bank" + i} d={contours(0, 0, b.angle, 1, b.sx, b.sy)[0]} />
+      ))
+    }<linearGradient
+      id="inkfade"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      x2="1440"
+      ><stop stop-color="#bcc0af" stop-opacity=".62"></stop><stop
+        offset=".31"
+        stop-color="#a5aa99"
+        stop-opacity=".18"></stop><stop
+        offset=".49"
+        stop-color="#9d9e91"
+        stop-opacity="0"></stop><stop
+        offset=".66"
+        stop-color="#b9bdae"
+        stop-opacity=".22"></stop><stop
+        offset="1"
+        stop-color="#c0c5b7"
+        stop-opacity=".68"></stop></linearGradient
+    ></defs
+  ><g fill="none" stroke="url(#inkfade)" stroke-width=".85"
+    >{
+      banks.map((b, i) =>
+        Array.from({ length: b.count }, (_, n) => (
+          <use
+            href={"#bank" + i}
+            transform={
+              "translate(" +
+              b.x +
+              "," +
+              b.y +
+              ") scale(" +
+              (1 + n * 0.225) +
+              ")"
+            }
+            stroke-width={0.85 / (1 + n * 0.225)}
+          />
+        )),
+      )
+    }</g
+  ></svg
+>
+<style>
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>

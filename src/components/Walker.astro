@@ -1,0 +1,196 @@
+---
+import { chapters } from "../data/chapters";
+import idle from "../assets/walker/idle.png?url";
+const poses = Object.entries(
+  import.meta.glob<string>("../assets/walker/step-*.png", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, url]) => url);
+---
+
+<nav class="progress" aria-label="Chapter progress">
+  <div class="counter">
+    <span id="chapter-number">01</span><span class="total"> / 06</span><span
+      class="chapter-name"
+      id="chapter-name">Introduction</span
+    >
+  </div>
+  <div class="rail">
+    <div class="rail-ink"></div><img
+      id="walker"
+      src={idle}
+      data-frames={JSON.stringify(poses)}
+      width="230"
+      height="306"
+      alt=""
+    />{
+      chapters.map(([id, title], i) => (
+        <a
+          style={"--stop:" + (i / 5) * 100 + "%"}
+          href={"#" + id}
+          aria-label={"Chapter " + (i + 1) + ", " + title}
+          aria-current={i === 0 ? "step" : undefined}
+        >
+          <i />
+        </a>
+      ))
+    }
+  </div><span class="scroll-note"
+    ><span aria-hidden="true">↓</span>
+    <span id="remaining">Scroll to explore</span></span
+  >
+</nav>
+<style>
+  .progress {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 13;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 0 var(--gutter) env(safe-area-inset-bottom);
+    height: 82px;
+    background: var(--carbon);
+    color: var(--paper);
+    font: 11px var(--mono);
+  }
+  .progress:before {
+    content: "";
+    height: 1px;
+    background: currentColor;
+    opacity: 0.22;
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 0;
+  }
+  .counter,
+  .scroll-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .counter {
+    min-width: 165px;
+  }
+  .counter > span:first-child {
+    color: var(--rose);
+  }
+  .total {
+    opacity: 0.65;
+  }
+  .chapter-name {
+    font: 14px var(--sans);
+    margin-left: 11px;
+  }
+  .rail {
+    position: relative;
+    width: min(40%, 570px);
+    height: 24px;
+    --progress: 0%;
+    margin-top: 51px;
+  }
+  .rail:before,
+  .rail-ink {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 1px;
+    left: 0;
+  }
+  .rail:before {
+    width: 100%;
+    background: #686962;
+  }
+  .rail-ink {
+    width: var(--progress);
+    background: var(--rose);
+  }
+  .rail a {
+    position: absolute;
+    left: clamp(0%, var(--stop), 100%);
+    top: 50%;
+    width: 22px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+  }
+  .rail i {
+    height: 5px;
+    width: 5px;
+    background: var(--carbon);
+    border: 1px solid #aaa99b;
+    border-radius: 50%;
+  }
+  .rail a[aria-current] i {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+  #walker {
+    position: absolute;
+    width: auto;
+    height: 71px;
+    margin: 0;
+    bottom: calc(50% - 2px);
+    left: var(--progress);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  #walker[data-facing="left"] {
+    transform: translateX(-50%) scaleX(-1);
+  }
+  :global(html.reading) #walker {
+    filter: brightness(0) saturate(100%);
+  }
+  .scroll-note {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .scroll-note > span:first-child {
+    font: 18px var(--sans);
+    margin-right: 6px;
+  }
+  :global(html.reading) .progress {
+    background: var(--paper);
+    color: var(--carbon);
+  }
+  :global(html.reading) :is(#walker, .counter > span:first-child) {
+    color: var(--berry);
+  }
+  :global(html.reading) .rail-ink,
+  :global(html.reading) .rail a[aria-current] i {
+    background: var(--berry);
+  }
+  @media (max-width: 650px) {
+    .progress {
+      height: 68px;
+      gap: 16px;
+    }
+    .scroll-note {
+      display: none;
+    }
+    #walker {
+      height: 60px;
+    }
+    .rail {
+      margin-top: 41px;
+      margin-right: 7px;
+      width: 43%;
+    }
+    .counter {
+      min-width: 0;
+    }
+    .chapter-name {
+      font-size: 12px;
+      margin-left: 4px;
+    }
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+import { chapters } from "../data/chapters";
+---
+
+<header class="mast">
+  <div class="mast-brand">
+    <span id="destination" aria-hidden="true">Harshith R N</span><a
+      class="collection"
+      href="#portrait">Three Ways of Seeing</a>
+  </div>
+  <nav aria-label="Main navigation">
+    <details id="chapters-menu">
+      <summary
+        >Chapters <span class="menu-bars" aria-hidden="true"></span></summary
+      ><div class="menu-list">
+        {
+          chapters.map(([id, title], i) => (
+            <a href={"#" + id}>
+              <span class="mono">0{i + 1}</span>
+              {title}
+            </a>
+          ))
+        }
+      </div>
+    </details><a href="#contact">Contact <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<style>
+  .mast {
+    height: 72px;
+    position: fixed;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    z-index: 12;
+    color: var(--paper);
+    background: var(--carbon);
+  }
+  .mast:after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+    height: 1px;
+    background: currentColor;
+    opacity: 0.2;
+  }
+  .mast-brand {
+    position: relative;
+  }
+  .collection {
+    font: italic 25px var(--serif);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  #destination {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font: 30px/1 var(--serif);
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .mast nav {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    font-size: 14px;
+  }
+  .mast nav > a {
+    text-decoration: none;
+  }
+  .mast nav > a span {
+    margin-left: 6px;
+  }
+  .mast details {
+    position: relative;
+  }
+  .mast summary {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    list-style: none;
+  }
+  .mast summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-bars {
+    width: 13px;
+    height: 7px;
+    border-block: 1px solid;
+  }
+  .menu-list {
+    position: absolute;
+    right: 0;
+    top: 34px;
+    background: var(--paper);
+    color: var(--carbon);
+    width: 245px;
+    border: 1px solid #bbb9ad;
+    box-shadow: 0 14px 32px #0002;
+    padding: 8px 15px;
+  }
+  .menu-list a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    padding: 11px 0;
+    border-bottom: 1px solid #cccac0;
+  }
+  .menu-list a:last-child {
+    border: 0;
+  }
+  .menu-list a:hover {
+    color: var(--berry);
+  }
+  :global(html.reading) .mast {
+    color: var(--carbon);
+    background: var(--paper);
+  }
+  :global(html.reading) .collection {
+    visibility: hidden;
+  }
+  :global(html.reading:not(.motion-name)) #destination {
+    visibility: visible;
+  }
+  @media (max-width: 620px) {
+    .mast {
+      height: 57px;
+    }
+    .mast nav {
+      gap: 18px;
+      font-size: 13px;
+    }
+    .collection {
+      font-size: 21px;
+    }
+  }
+</style>

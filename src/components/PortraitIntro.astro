@@ -1,0 +1,368 @@
+---
+import { Image } from "astro:assets";
+import { portrait, posterImages, posterSet, posterSizes } from "../lib/portrait";
+const candidates = await posterImages();
+---
+
+<dialog id="portrait-intro" aria-labelledby="intro-title">
+  <div class="intro-shell">
+    <div class="intro-top">
+      <span>Three Ways of Seeing</span><button
+        id="skip-intro"
+        type="button"
+        autofocus>Skip intro <span aria-hidden="true">&#8599;</span></button>
+    </div>
+    <div id="portrait-frame" class="print">
+      <template id="intro-print">
+        <picture>
+          <source
+            type="image/avif"
+            srcset={posterSet(candidates)}
+            sizes={posterSizes}
+          />
+          <Image
+            id="poster"
+            src={portrait}
+            widths={[320, 480, 680, 820, 1024]}
+            sizes={posterSizes}
+            width={portrait.width}
+            height={portrait.height}
+            format="webp"
+            quality={90}
+            loading="eager"
+            fetchpriority="high"
+            alt="Harshith's face in fine white particles, with the edges dissolving into black."
+          />
+        </picture>
+      </template>
+    </div>
+    <div class="intro-foot">
+      <span id="intro-title">Harshith R N</span>
+      <div class="intro-clock">
+        <small class="gesture-hint"
+          ><span>Move</span><span>Touch</span> to scatter</small
+        >
+        <div class="intro-slot">
+          <span id="intro-count" aria-label="Opening portfolio">1%</span>
+          <button id="enter-portfolio" type="button" hidden
+            >Scroll <span aria-hidden="true">&#8595;</span></button
+          >
+        </div>
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById("portrait-intro");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    const frame = document.getElementById("portrait-frame");
+    const count = document.getElementById("intro-count");
+    const enter = document.getElementById("enter-portfolio");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const duration = 9000,
+      fullHold = 500,
+      dissolve = 650;
+    let tick, exitTimer, returnTo, elapsed, lastTick, percent;
+    let touchStart = null;
+    function signal() {
+      window.dispatchEvent(new Event("portfolio:intro"));
+    }
+    function close() {
+      cancelAnimationFrame(tick);
+      clearTimeout(exitTimer);
+      if (!dialog.open) return;
+      dialog.close();
+      document.documentElement.classList.remove("intro-active");
+      delete dialog.dataset.phase;
+      touchStart = null;
+      signal();
+      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+      returnTo = null;
+    }
+    function showPercent(next) {
+      percent = next;
+      count.textContent = next + "%";
+      dialog.style.setProperty("--progress", next / 100);
+    }
+    function advance(now) {
+      if (!dialog.open || dialog.dataset.phase !== "hold" || document.hidden)
+        return;
+      if (lastTick !== null) elapsed += now - lastTick;
+      lastTick = now;
+      const next = Math.min(100, 1 + Math.floor((elapsed * 99) / duration));
+      if (next !== percent) showPercent(next);
+      if (elapsed < duration + fullHold) {
+        tick = requestAnimationFrame(advance);
+        return;
+      }
+      dialog.dataset.phase = "ready";
+      count.hidden = true;
+      enter.hidden = false;
+      enter.focus({ preventScroll: true });
+    }
+    function open(trigger) {
+      if (dialog.open) return;
+      returnTo = trigger;
+      if (!frame.querySelector("img"))
+        frame.append(
+          document.getElementById("intro-print").content.cloneNode(true),
+        );
+      elapsed = 0;
+      lastTick = null;
+      touchStart = null;
+      count.hidden = false;
+      enter.hidden = true;
+      showPercent(1);
+      dialog.dataset.phase = "hold";
+      document.documentElement.classList.add("intro-active");
+      dialog.showModal();
+      signal();
+      tick = requestAnimationFrame(advance);
+    }
+    function leave() {
+      if (dialog.dataset.phase !== "ready") return;
+      dialog.dataset.phase = "exit";
+      signal();
+      exitTimer = setTimeout(close, reduced.matches ? 0 : dissolve);
+    }
+    document.addEventListener("visibilitychange", () => {
+      cancelAnimationFrame(tick);
+      lastTick = null;
+      if (dialog.open && !document.hidden && dialog.dataset.phase === "hold")
+        tick = requestAnimationFrame(advance);
+    });
+    dialog.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.ctrlKey) return;
+        event.preventDefault();
+        if (event.deltaY > 0) leave();
+      },
+      { passive: false },
+    );
+    dialog.addEventListener(
+      "touchstart",
+      (event) => {
+        const touch = event.touches[0];
+        touchStart =
+          event.touches.length === 1 && dialog.dataset.phase === "ready"
+            ? [touch.clientX, touch.clientY]
+            : null;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener("touchend", (event) => {
+      const touch = event.changedTouches[0];
+      if (touchStart && touch) {
+        const dy = touchStart[1] - touch.clientY;
+        if (dy > 42 && dy > Math.abs(touch.clientX - touchStart[0])) leave();
+      }
+      touchStart = null;
+    });
+    dialog.addEventListener("touchcancel", () => {
+      touchStart = null;
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (
+        ["ArrowDown", "PageDown"].includes(event.key) ||
+        (event.key === " " && event.target === enter)
+      ) {
+        event.preventDefault();
+        leave();
+      }
+    });
+    enter.onclick = leave;
+    document.getElementById("skip-intro").onclick = close;
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest?.("[data-replay-intro]");
+      if (trigger) open(trigger);
+    });
+    window.addEventListener("pagehide", close);
+    window.addEventListener("hashchange", () => {
+      if (dialog.open) close();
+    });
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (
+      !location.hash &&
+      !reduced.matches &&
+      navigation?.type !== "back_forward"
+    )
+      open(null);
+  })();
+</script>
+<style>
+  #portrait-intro {
+    max-width: none;
+    max-height: none;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    color: #f2efe7;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  #portrait-intro::backdrop {
+    background: transparent;
+  }
+  :global(html.intro-active) {
+    overflow: hidden;
+  }
+  .intro-shell {
+    height: 100%;
+    position: relative;
+    isolation: isolate;
+    background: black;
+  }
+  .intro-top,
+  .intro-foot {
+    position: absolute;
+    z-index: 2;
+    left: var(--gutter);
+    right: var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+  }
+  .intro-top {
+    top: max(24px, env(safe-area-inset-top));
+    padding-bottom: 16px;
+    border-bottom: 1px solid #30312e;
+  }
+  .intro-top > span {
+    font: italic clamp(20px, 2vw, 28px) var(--serif);
+  }
+  .intro-top button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: 14px var(--sans);
+    padding: 8px 1px 8px 12px;
+  }
+  .intro-top button span {
+    margin-left: 8px;
+  }
+  .intro-foot {
+    bottom: max(5vh, env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+  .intro-foot > span {
+    font: clamp(30px, 4.1vw, 70px) / 1 var(--serif);
+  }
+  .intro-clock {
+    width: clamp(105px, 12vw, 190px);
+    font: clamp(21px, 2.4vw, 38px) / 1 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .gesture-hint {
+    display: block;
+    color: #b7b8af;
+    font: 10px/1.4 var(--mono);
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+  .gesture-hint span + span {
+    display: none;
+  }
+  @media (hover: none) {
+    .gesture-hint span:first-child {
+      display: none;
+    }
+    .gesture-hint span + span {
+      display: inline;
+    }
+  }
+  .intro-slot {
+    height: 1.45em;
+    display: flex;
+    align-items: center;
+  }
+  #enter-portfolio {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  #enter-portfolio span {
+    font-size: 0.8em;
+    color: #e5a5b2;
+  }
+  .intro-clock i {
+    display: block;
+    height: 1px;
+    background: #393937;
+    margin-top: 4px;
+  }
+  .intro-clock i:after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: #e5a5b2;
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+  .print {
+    position: absolute;
+    width: min(94vw, 54vh, 650px);
+    aspect-ratio: 2/3;
+    left: 50%;
+    top: 49%;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+  }
+  #portrait-intro {
+    touch-action: pinch-zoom;
+  }
+  .print :global(img),
+  .print :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .print[data-live] :global(img) {
+    visibility: hidden;
+  }
+  [data-phase="exit"] {
+    animation: leave 650ms ease-in both;
+  }
+  @keyframes leave {
+    0%,
+    18% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-2vh);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-phase="exit"] {
+      animation: none;
+    }
+  }
+  @media (max-height: 450px) {
+    .print {
+      width: 53vh;
+    }
+    .intro-top {
+      top: 8px;
+    }
+    .intro-foot {
+      bottom: 16px;
+    }
+  }
+</style>

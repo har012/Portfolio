@@ -1,0 +1,32 @@
+{
+  "track": [
+    [40, 172],
+    [90, 158],
+    [139, 130],
+    [190, 132],
+    [225, 109],
+    [270, 114],
+    [321, 78],
+    [367, 92],
+    [402, 63],
+    [453, 76],
+    [489, 58],
+    [530, 69]
+  ],
+  "batches": [
+    {
+      "name": "Reference conditions",
+      "reference": [12, 9, 5, 2, 1, 1],
+      "selected": [11, 9, 6, 2, 1, 1],
+      "predicted": 2,
+      "observed": 1
+    },
+    {
+      "name": "Cooling stress",
+      "reference": [12, 9, 5, 2, 1, 1],
+      "selected": [6, 7, 5, 5, 4, 3],
+      "predicted": 7,
+      "observed": 5
+    }
+  ]
+}

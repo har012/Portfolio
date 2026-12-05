@@ -1,0 +1,69 @@
+---
+const { index } = Astro.props as { index: number };
+---
+
+<svg
+  viewBox="0 0 360 195"
+  role="img"
+  aria-label={[
+    "Sideline composition sketch",
+    "Worn court paint composition sketch",
+    "Low court intersection composition sketch",
+  ][index]}
+  ><rect
+    width="360"
+    height="195"
+    fill={["#d9dbd0", "#c7c9bd", "#dadbd1"][index]}></rect>{
+    index === 0 ? (
+      <g>
+        <>
+          <path d="M0 94Q49 65 110 82T235 74T360 77V112H0Z" fill="#b7bcae" />
+          <g fill="none" stroke="#797e70" stroke-width="1.3">
+            <>
+              <path d="M0 106h360M61 111h229l64 66H6ZM167 111l-1 66M90 119h152l27 35H63ZM17 136h298" />
+              <path d="M241 109V68h-14m1-6h21v12h-21z" />
+            </>
+          </g>
+        </>
+      </g>
+    ) : index === 1 ? (
+      <g transform="rotate(-27 180 96)">
+        <path d="M-70 92H450" stroke="#ecebe0" stroke-width="31" />
+        {Array.from({ length: 140 }, (_, i) => (
+          <path
+            d={
+              "M" +
+              (((i * 37) % 430) - 30) +
+              " " +
+              (80 + ((i * 29) % 26)) +
+              "l" +
+              ((i % 8) + 1) +
+              " -1"
+            }
+            stroke="#a2a799"
+            stroke-width={(i % 3) + 1}
+          />
+        ))}
+      </g>
+    ) : (
+      <g>
+        <>
+          <path d="M0 76Q85 53 149 68T360 62V81H0Z" fill="#b5bcac" />
+          <path d="M0 82h360" stroke="#7e8478" />
+          <path
+            d="M-8 207L198 83L27 205ZM302 200L198 83L345 200Z"
+            fill="#f2efe7"
+          />
+          <path d="M0 114h360" stroke="#f2efe7" stroke-width="2" />
+        </>
+      </g>
+    )
+  }</svg
+>
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

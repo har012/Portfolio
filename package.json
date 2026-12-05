@@ -1,0 +1,39 @@
+{
+  "name": "three-ways-of-seeing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/preview.mjs",
+    "check": "astro check",
+    "test": "playwright test",
+    "audit:mobile": "node scripts/audit.mjs",
+    "check:links": "node scripts/links.mjs"
+  },
+  "dependencies": {
+    "astro": "5.16.6",
+    "@astrojs/react": "4.4.2",
+    "@astrojs/sitemap": "3.6.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "three": "0.178.0",
+    "gsap": "3.13.0",
+    "@fontsource/instrument-serif": "^5.2.5",
+    "@fontsource/instrument-sans": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.2.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "~5.8.3",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.178.0",
+    "@types/node": "^22.15.0",
+    "@playwright/test": "1.55.1",
+    "lighthouse": "12.8.2"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

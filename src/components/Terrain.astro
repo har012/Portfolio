@@ -1,0 +1,88 @@
+---
+import { ridgeHeight } from "../lib/ridge";
+const curves = Array.from({ length: 3 }, (_, l) =>
+  Array.from({ length: 61 }, (_, i) => {
+    const t = i / 60;
+    return [i * 20, ridgeHeight(t, l)];
+  }),
+);
+---
+
+<div
+  class="relief"
+  id="relief"
+  aria-label="Original illustration of three layered paper ridges"
+  role="img"
+>
+  <svg viewBox="0 0 1200 265" preserveAspectRatio="none" aria-hidden="true"
+    >{
+      curves.map((points, l) => (
+        <g>
+          <path
+            d={
+              "M" +
+              points
+                .map((p) => p.map((x) => Math.round(x * 10) / 10).join(","))
+                .join("L") +
+              "L1200 265H0Z"
+            }
+            fill={["#dadbd2", "#c6c9bc", "#acb3a2"][l]}
+            stroke="#808677"
+            stroke-width=".8"
+          />
+          {Array.from({ length: 5 }, (_, n) => (
+            <path
+              d={
+                "M" +
+                points
+                  .map(([x, y]) => x + "," + (y + (n + 1) * 4).toFixed(1))
+                  .join("L")
+              }
+              fill="none"
+              stroke="#757b6e"
+              stroke-opacity=".25"
+              stroke-width=".6"
+            />
+          ))}
+        </g>
+      ))
+    }</svg
+  ><svg class="traveler" viewBox="0 0 10 18" aria-hidden="true"
+    ><circle cx="5" cy="3" r="2" fill="currentColor"></circle><path
+      d="M5 5l-1 6m0-4l4 3m-4 1l-3 6m3-6l4 6"
+      stroke="currentColor"
+      stroke-width="1.6"
+      fill="none"></path></svg
+  ><span class="eyebrow">Fig. 02 &nbsp; Paper relief</span>
+</div>
+<style>
+  .relief {
+    position: relative;
+    height: clamp(160px, 20vw, 300px);
+    overflow: hidden;
+    margin: 35px calc(-1 * var(--gutter)) -1px;
+    background: var(--paper);
+  }
+  .relief svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .relief .traveler {
+    width: 9px;
+    height: 16px;
+    position: absolute;
+    z-index: 1;
+    bottom: 25%;
+    left: 34%;
+    font: 13px var(--serif);
+    color: #555b51;
+  }
+  .relief .eyebrow {
+    position: absolute;
+    z-index: 1;
+    bottom: 12px;
+    right: var(--gutter);
+    font-size: 10px;
+  }
+</style>

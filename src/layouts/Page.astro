@@ -1,0 +1,100 @@
+---
+import "../styles/base.css";
+import profile from "../data/profile.json";
+import { getImage } from "astro:assets";
+import { portrait } from "../lib/portrait";
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+}
+const { title, description, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const social = await getImage({ src: portrait, width: 720, format: "png" });
+---
+
+<!doctype html>
+<html lang="en">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />{
+      home && (
+        <script is:inline>
+          document.documentElement.classList.add("js");if(location.hash &&
+          location.hash!=="#portrait")document.documentElement.classList.add("reading");
+        </script>
+      )
+    }<title>{title}</title><meta
+      name="description"
+      content={description}
+    /><link rel="canonical" href={canonical} /><meta
+      property="og:title"
+      content={title}
+    /><meta property="og:description" content={description} /><meta
+      property="og:type"
+      content={home ? "profile" : "article"}
+    /><meta property="og:url" content={canonical} /><meta
+      property="og:image"
+      content={new URL(social.src, Astro.site)}
+    /><meta
+      property="og:image:alt"
+      content="Harshith R N rendered in a grid of white dots"
+    /><meta name="twitter:card" content="summary_large_image" /><meta
+      name="theme-color"
+      content={home ? "#191B1A" : "#F2EFE7"}
+    />
+    {
+      home && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            url: canonical.href,
+            mainEntity: {
+              "@type": "Person",
+              name: profile.name,
+              description: profile.headline,
+              image: new URL(social.src, Astro.site).href,
+              sameAs: [profile.linkedin, profile.github],
+              alumniOf: {
+                "@type": "CollegeOrUniversity",
+                name: "IIIT Dharwad",
+              },
+              affiliation: {
+                "@type": "CollegeOrUniversity",
+                name: "IIT Roorkee",
+              },
+            },
+          })}
+        />
+      )
+    }
+    <script is:inline>
+      // Keep the first activation when a nearby server-rendered island is hydrating.
+      document.addEventListener(
+        "click",
+        function (event) {
+          const button = event.target.closest?.("button"),
+            island = button?.closest("astro-island[ssr]");
+          if (!island) return;
+          const index = Array.from(island.querySelectorAll("button")).indexOf(
+            button,
+          );
+          island.addEventListener(
+            "astro:hydrate",
+            function () {
+              island.querySelectorAll("button")[index]?.click();
+            },
+            { once: true },
+          );
+        },
+        true,
+      );
+    </script></head
+  ><body
+    ><a tabindex="0" class="skip" href="#main">Skip to content</a><slot
+    /></body>
+</html>

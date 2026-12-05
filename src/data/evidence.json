@@ -1,0 +1,26 @@
+{
+  "aquaairx": {
+    "label": "Professional profile",
+    "url": "https://www.linkedin.com/in/harshith-r-n-18baa2243/"
+  },
+  "ml-sentinel": {
+    "label": "Saved evaluation · training.json",
+    "url": "https://github.com/har012/ML-Sentinel-An-Intelligent-Framework-for-ML-Model-Health-Monitoring-and-Drift-Investigation/blob/main/artifacts/training.json"
+  },
+  "clinical-generator": {
+    "label": "Inspect the executor",
+    "url": "https://github.com/har012/Agentic-AI-Based-Clinical-Discharge-Summary-Generation-from-Unstructured-Medical-Documents/blob/main/app/agent/executor.py"
+  },
+  "lumalink": {
+    "label": "Read the validation notes",
+    "url": "https://github.com/har012/LumaLink-Offline-Android-File-Transfer-via-Optical-QR-and-Wi-Fi-Direct/blob/main/docs/validation-results.md"
+  },
+  "chess-star": {
+    "label": "Explore Chess Star",
+    "url": "https://github.com/har012/Chess-Star"
+  },
+  "react-2048": {
+    "label": "Open the grid tests",
+    "url": "https://github.com/har012/Classic-2048-Game-Using-React/blob/main/src/tests/game/grid.spec.js"
+  }
+}
