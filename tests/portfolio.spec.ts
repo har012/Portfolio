@@ -1,5 +1,32 @@
 import { test, expect } from "@playwright/test";
 
+test("stationary particle cells cover every pixel exactly once", async ({ page }) => {
+  test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "Requires WebGL 2");
+  // At this size some cell edges run exactly through pixel centers.
+  await page.setViewportSize({ width: 1400, height: 896 });
+  const gray = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 2;
+    canvas.height = 3;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#777";
+    ctx.fillRect(0, 0, 2, 3);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.route(/\/Portrait_hrn\.[^/]+\.(avif|webp|png)$/, route =>
+    route.fulfill({ contentType: "image/png", body: Buffer.from(gray, "base64") }));
+  await page.goto("/");
+  await page.locator("#poster").evaluate(el => (el as HTMLImageElement).decode());
+  const frame = page.locator("#portrait-frame");
+  const box = (await frame.boundingBox())!;
+  const clip = { x: Math.round(box.x + 50), y: 110, width: 500, height: 460 };
+  const print = await page.screenshot({ clip });
+  // Start the renderer outside the sample so these cells stay at rest.
+  await page.mouse.move(box.x + 5, 780);
+  await expect(frame).toHaveAttribute("data-live", "true");
+  expect((await page.screenshot({ clip })).equals(print)).toBe(true);
+});
+
 test("portrait, reversible opening, direct flight replay and keyboard scrub", async ({
   page,
 }, info) => {

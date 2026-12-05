@@ -49,9 +49,11 @@ export async function loadPortraitField(poster: HTMLImageElement) {
       uniform vec2 headings[${wakeCount}];
       uniform float clock, aspect, release;
       uniform vec2 grid, viewport;
-      flat out vec2 home, displacement;
+      flat out ivec2 cell;
+      flat out vec2 displacement;
       void main() {
-        home = position.xy;
+        vec2 home = position.xy;
+        cell = ivec2(floor(home * grid));
         vec2 p = home * vec2(1., aspect);
         float hash = fract(sin(dot(home, vec2(157.13, 61.73))) * 43758.5453);
         float angle = hash * 6.28318;
@@ -81,14 +83,17 @@ export async function loadPortraitField(poster: HTMLImageElement) {
     fragmentShader: `
       uniform sampler2D print;
       uniform vec2 grid, viewport;
-      flat in vec2 home, displacement;
+      flat in ivec2 cell;
+      flat in vec2 displacement;
       out vec4 color;
       void main() {
         vec2 screen = gl_FragCoord.xy / viewport;
         vec2 printUV = vec2(screen.x, 1.-screen.y) - displacement;
-        vec2 local = (printUV-home)*grid + .5;
-        if (any(lessThan(local, vec2(0.))) || any(greaterThanEqual(local, vec2(1.)))) discard;
-        color = vec4(texture(print, printUV).rgb, 1.);
+        // All stationary neighbors use the same calculation at a shared pixel.
+        // Exactly one draws it, even if its center falls on a cell boundary.
+        if (any(notEqual(ivec2(floor(printUV * grid)), cell))) discard;
+        color = vec4(textureGrad(print, printUV,
+          vec2(1./viewport.x, 0.), vec2(0., -1./viewport.y)).rgb, 1.);
       }`,
   });
   const scene = new THREE.Scene();

@@ -1,5 +1,6 @@
 import { getImage } from "astro:assets";
 import original from "../assets/Portrait_hrn.png";
+// import original from "../assets/Portrait_hrn_nobg.png";
 export { original as portrait };
 export const posterSizes = "min(108vw, 67vh, 920px)";
 export const posterImages = () =>
