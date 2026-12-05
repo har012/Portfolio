@@ -85,7 +85,7 @@ button:disabled {
   outline-offset: 4px;
 }
 ::selection {
-  background: #e5a5b2;
+  background: #e91f29;
   color: #191b1a;
 }
 .skip {

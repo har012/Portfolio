@@ -63,7 +63,7 @@ export async function loadPortraitField(poster: HTMLImageElement) {
           float age = clock - wake.z;
           if(age < 0. || age >= 1.65) continue;
           vec2 delta = p - wake.xy;
-          float reach = 1. - smoothstep(0., .158, length(delta));
+          float reach = 1. - smoothstep(0., .18, length(delta));
           vec2 outward = normalize(delta + .002 * flutter);
           float impulse = (1. - exp(-age * 16.)) * exp(-2.6 * age) * (1.-smoothstep(1.1,1.65,age));
           float mobility = .19 + 1.32 * hash;
