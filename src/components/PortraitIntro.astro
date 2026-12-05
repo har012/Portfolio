@@ -1,11 +1,16 @@
 ---
 import { Image } from "astro:assets";
-import { portrait, posterImages, posterSet, posterSizes } from "../lib/portrait";
+import IntroForeground from "./IntroForeground.astro";
+import { introPortrait, posterImages, posterSet, posterSizes } from "../lib/portrait";
 const candidates = await posterImages();
+const introName = "Harshith R N";
 ---
 
 <dialog id="portrait-intro" aria-labelledby="intro-title">
   <div class="intro-shell">
+    <div id="intro-title" role="img" aria-label={introName}>{Array.from(introName, letter =>
+      letter === " " ? " " : <span class="name-letter" data-letter={letter}>{letter}</span>
+    )}</div>
     <div id="portrait-frame" class="print">
       <template id="intro-print">
         <picture>
@@ -16,11 +21,11 @@ const candidates = await posterImages();
           />
           <Image
             id="poster"
-            src={portrait}
+            src={introPortrait}
             widths={[320, 480, 680, 820, 1024]}
             sizes={posterSizes}
-            width={portrait.width}
-            height={portrait.height}
+            width={introPortrait.width}
+            height={introPortrait.height}
             format="webp"
             quality={90}
             loading="eager"
@@ -30,8 +35,8 @@ const candidates = await posterImages();
         </picture>
       </template>
     </div>
+    <IntroForeground />
     <div class="intro-foot">
-      <span id="intro-title">Harshith R N</span>
       <div class="intro-clock">
         <div class="intro-slot">
           <span id="intro-count" aria-label="Opening portfolio">1%</span>
@@ -50,6 +55,40 @@ const candidates = await posterImages();
     </div>
   </div>
 </dialog>
+<style is:inline>
+  #intro-title .name-letter[data-glitch] {
+    position: relative;
+    color: transparent;
+  }
+  #intro-title .name-letter[data-glitch]::before {
+    content: attr(data-letter);
+    position: absolute;
+    left: 0;
+    color: #ed424b;
+    clip-path: polygon(0 18%, 100% 18%, 100% 34%, 0 34%, 0 60%, 100% 60%, 100% 72%, 0 72%);
+    animation: name-tear 180ms steps(1, end) both;
+  }
+  #intro-title .name-letter[data-glitch]::after {
+    content: attr(data-glitch);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    animation: name-scramble 180ms steps(1, end) both;
+    font: 500 .8em/1 var(--mono);
+    letter-spacing: 0;
+    color: #ed424b;
+    text-shadow: -.025em 0 #941822, .018em 0 #ff646a;
+  }
+  @keyframes name-tear {
+    0%, 65% { transform: translateX(-.09em); }
+    35%, 100% { transform: translateX(.12em); }
+  }
+  @keyframes name-scramble {
+    0%, 65% { transform: translate(-60%, -52%) skewX(-10deg); }
+    35% { content: "#"; transform: translate(-38%, -47%) skewX(8deg); }
+    100% { transform: translate(-50%, -50%); }
+  }
+</style>
 <script is:inline>
   (() => {
     const dialog = document.getElementById("portrait-intro");
@@ -58,6 +97,35 @@ const candidates = await posterImages();
     const count = document.getElementById("intro-count");
     const enter = document.getElementById("enter-portfolio");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const letters = Array.from(dialog.querySelectorAll(".name-letter"));
+    const forward = letters.map((_, index) => [index]);
+    const patterns = [forward, [[1, 7], [3, 8, 5]], [...forward].reverse(), [[0, 9], [2, 6]]];
+    const symbols = "!#&/}*+%{=?";
+    let glitchTimer;
+    function syncNameGlitch() {
+      clearTimeout(glitchTimer);
+      const clearLetters = () => letters.forEach(letter => letter.removeAttribute("data-glitch"));
+      clearLetters();
+      if (!dialog.open || dialog.dataset.phase === "exit" || document.hidden || reduced.matches) return;
+      let pass = 0, beat = 0;
+      function step() {
+        clearLetters();
+        const group = patterns[pass][beat++];
+        if (group) {
+          for (const index of group)
+            letters[index].dataset.glitch = symbols[Math.floor(Math.random() * symbols.length)];
+          glitchTimer = setTimeout(step, group.length === 1 ? 195 : 280);
+        } else {
+          pass = (pass + 1) % patterns.length;
+          beat = 0;
+          glitchTimer = setTimeout(step, 4000);
+        }
+      }
+      glitchTimer = setTimeout(step, 300);
+    }
+    window.addEventListener("portfolio:intro", syncNameGlitch);
+    document.addEventListener("visibilitychange", syncNameGlitch);
+    reduced.addEventListener("change", syncNameGlitch);
     const duration = 9000,
       fullHold = 500,
       dissolve = 650;
@@ -193,6 +261,12 @@ const candidates = await posterImages();
   })();
 </script>
 <style>
+  @font-face {
+    font-family: "Bodoni Moda Name";
+    src: url("../assets/fonts/bodoni-moda-name.woff2") format("woff2");
+    font-display: swap;
+    font-weight: 900;
+  }
   #portrait-intro {
     max-width: none;
     max-height: none;
@@ -214,24 +288,33 @@ const candidates = await posterImages();
     overflow: hidden;
   }
   .intro-shell {
+    --name-top: max(9vh, env(safe-area-inset-top));
+    --portrait-top: max(min(18.5vw, 8.5vh), env(safe-area-inset-top));
     height: 100%;
     position: relative;
     isolation: isolate;
     background: black;
   }
+  #intro-title {
+    position: absolute;
+    top: var(--name-top);
+    inset-inline: 0;
+    z-index: 0;
+    color: var(--paper);
+    font: 900 min(12.5vw, 26vh) / .76 "Bodoni Moda Name", Georgia, serif;
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    transform: scaleY(1.56);
+    transform-origin: center top;
+    pointer-events: none;
+  }
   .intro-foot {
     position: absolute;
     z-index: 2;
-    left: var(--gutter);
     right: var(--gutter);
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
     bottom: max(5vh, env(safe-area-inset-bottom));
-    align-items: flex-end;
-  }
-  .intro-foot > span {
-    font: clamp(30px, 4.1vw, 70px) / 1 var(--serif);
   }
   .intro-clock {
     width: clamp(105px, 12vw, 190px);
@@ -309,15 +392,22 @@ const candidates = await posterImages();
   }
   .print {
     position: absolute;
-    width: min(108vw, 67vh, 920px);
+    z-index: 1;
+    height: min(156vw, calc(100% - var(--portrait-top) - max(2vh, env(safe-area-inset-bottom))), 1575px);
+    width: auto;
     aspect-ratio: 2/3;
     left: 50%;
-    top: 49%;
-    transform: translate(-50%, -50%);
+    top: var(--portrait-top);
+    transform: translateX(-50%);
     touch-action: none;
   }
   #portrait-intro {
     touch-action: pinch-zoom;
+  }
+  @media (max-aspect-ratio: 3/4) {
+    #intro-title {
+      top: calc(var(--name-top) + 3.5vw);
+    }
   }
   .print :global(img),
   .print :global(canvas) {

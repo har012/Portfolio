@@ -39,7 +39,6 @@ export async function loadPortraitField(poster: HTMLImageElement) {
   geometry.setAttribute("position", new THREE.BufferAttribute(homes, 3));
   const material = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    blending: THREE.AdditiveBlending,
     uniforms,
     transparent: true,
     depthWrite: false,
@@ -92,8 +91,8 @@ export async function loadPortraitField(poster: HTMLImageElement) {
         // All stationary neighbors use the same calculation at a shared pixel.
         // Exactly one draws it, even if its center falls on a cell boundary.
         if (any(notEqual(ivec2(floor(printUV * grid)), cell))) discard;
-        color = vec4(textureGrad(print, printUV,
-          vec2(1./viewport.x, 0.), vec2(0., -1./viewport.y)).rgb, 1.);
+        color = textureGrad(print, printUV,
+          vec2(1./viewport.x, 0.), vec2(0., -1./viewport.y));
       }`,
   });
   const scene = new THREE.Scene();

@@ -13,18 +13,19 @@ test("stationary particle cells cover every pixel exactly once", async ({ page }
     ctx.fillRect(0, 0, 2, 3);
     return canvas.toDataURL().split(",")[1];
   });
-  await page.route(/\/Portrait_hrn\.[^/]+\.(avif|webp|png)$/, route =>
+  await page.route(/\/Portrait_hrn_nobg\.[^/]+\.(avif|webp|png)$/, route =>
     route.fulfill({ contentType: "image/png", body: Buffer.from(gray, "base64") }));
   await page.goto("/");
   await page.locator("#poster").evaluate(el => (el as HTMLImageElement).decode());
   const frame = page.locator("#portrait-frame");
   const box = (await frame.boundingBox())!;
-  const clip = { x: Math.round(box.x + 50), y: 110, width: 500, height: 460 };
-  const print = await page.screenshot({ clip });
+  const clip = { x: Math.ceil(box.x + 50), y: Math.ceil(box.y + 1), width: Math.floor(box.width - 52), height: 460 };
+  const portraitSample = { clip, style: ".intro-foreground { visibility: hidden }" };
+  const print = await page.screenshot(portraitSample);
   // Start the renderer outside the sample so these cells stay at rest.
   await page.mouse.move(box.x + 5, 780);
   await expect(frame).toHaveAttribute("data-live", "true");
-  expect((await page.screenshot({ clip })).equals(print)).toBe(true);
+  expect((await page.screenshot(portraitSample)).equals(print)).toBe(true);
 });
 
 test("portrait, reversible opening, direct flight replay and keyboard scrub", async ({
@@ -57,12 +58,13 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
       width: 170,
       height: 170,
     };
-    const rest = await page.screenshot({ clip });
+    const portraitSample = { clip, style: ".intro-foreground { visibility: hidden }" };
+    const rest = await page.screenshot(portraitSample);
     await page.mouse.move(x + 15, y - 10);
     await page.waitForTimeout(100);
-    expect((await page.screenshot({ clip })).equals(rest)).toBe(false);
+    expect((await page.screenshot(portraitSample)).equals(rest)).toBe(false);
     await page.waitForTimeout(1800);
-    expect((await page.screenshot({ clip })).equals(rest)).toBe(true);
+    expect((await page.screenshot(portraitSample)).equals(rest)).toBe(true);
   }
   await expect(count).toHaveText("100%", { timeout: 15000 });
   await expect(enter).toBeVisible();

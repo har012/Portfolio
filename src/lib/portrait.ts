@@ -1,14 +1,15 @@
 import { getImage } from "astro:assets";
 import original from "../assets/Portrait_hrn.png";
-// import original from "../assets/Portrait_hrn_nobg.png";
+import foreground from "../assets/Portrait_hrn_nobg.png";
 export { original as portrait };
-export const posterSizes = "min(108vw, 67vh, 920px)";
+export { foreground as introPortrait };
+export const posterSizes = "min(104vw, calc((98vh - min(18.5vw, 8.5vh)) / 1.5), 1050px)";
 export const posterImages = () =>
   Promise.all(
     [320, 480, 560, 680, 820, 1024].map(async (width) => ({
       width,
       src: (
-        await getImage({ src: original, width, format: "avif", quality: 84 })
+        await getImage({ src: foreground, width, format: "avif", quality: 84 })
       ).src,
     })),
   );

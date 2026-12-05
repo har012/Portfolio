@@ -148,7 +148,7 @@ export function mountArtwork(
       const release =
         phase === "exit" ? Math.min(1, (now - exitTime) / 650) : 0;
       const moving = field.update(now / 1000, canvas.width, canvas.height, release);
-      renderer.setClearColor(0x000000, 1);
+      renderer.setClearColor(0x000000, 0);
       renderer.render(field.scene, camera);
       frame.dataset.live = "true";
       if (moving || (phase === "exit" && release < 1)) schedule();
