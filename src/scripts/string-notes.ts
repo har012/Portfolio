@@ -1,17 +1,24 @@
 const tuning = [82.41, 110, 146.83, 196, 246.94, 329.63];
-const samples = new Map<number, AudioBuffer>();
-let audio: AudioContext | undefined;
-let output: DynamicsCompressorNode | undefined;
+function prepareAudio() {
+  if (!window.AudioContext) return;
+  try {
+    const audio = new AudioContext({ latencyHint: "interactive" });
+    const output = audio.createDynamicsCompressor();
+    output.connect(audio.destination);
+    const samples = tuning.map(frequency => stringSample(audio, frequency));
+    return { audio, output, samples };
+  } catch {
+    return;
+  }
+}
+const strings = prepareAudio();
 
 function enableAudio(event: Event) {
-  if (!event.isTrusted || !window.AudioContext) return;
-  if (!audio) {
-    audio = new AudioContext();
-    output = audio.createDynamicsCompressor();
-    output.connect(audio.destination);
-  }
-  if (audio.state === "suspended") void audio.resume().catch(() => {});
+  if (event.isTrusted && strings && strings.audio.state !== "running")
+    void strings.audio.resume().catch(() => {});
 }
+window.addEventListener("pointerdown", enableAudio, { capture: true, passive: true });
+window.addEventListener("touchend", enableAudio, { capture: true, passive: true });
 window.addEventListener("click", enableAudio, { capture: true });
 window.addEventListener("keydown", enableAudio, { capture: true });
 
@@ -28,7 +35,7 @@ function stringSample(context: AudioContext, frequency: number) {
   for (let i = 0; i < data.length; i++) {
     const next = (head + 1) % loop.length;
     const envelope = Math.min(1, i / (rate * 0.003)) * (1 - i / data.length) ** 2;
-    data[i] = loop[head] * envelope * 0.38;
+    data[i] = loop[head] * envelope * 0.32;
     loop[head] = 0.498 * (loop[head] + loop[next]);
     head = next;
   }
@@ -36,16 +43,22 @@ function stringSample(context: AudioContext, frequency: number) {
 }
 
 export function pluckString(index: number) {
-  if (audio?.state !== "running" || !output || document.hidden) return;
-  const frequency = tuning[index % tuning.length];
-  let sample = samples.get(frequency);
-  if (!sample) {
-    sample = stringSample(audio, frequency);
-    samples.set(frequency, sample);
+  if (!strings || document.hidden) return;
+  const { audio, samples, output } = strings;
+  function play() {
+    const note = audio.createBufferSource();
+    note.buffer = samples[index % samples.length];
+    note.connect(output);
+    note.onended = () => note.disconnect();
+    note.start();
   }
-  const note = audio.createBufferSource();
-  note.buffer = sample;
-  note.connect(output);
-  note.onended = () => note.disconnect();
-  note.start();
+  if (audio.state === "running") {
+    play();
+  } else if (navigator.userActivation?.hasBeenActive) {
+    // Allow a release during device startup, but never replay an old strum.
+    const released = performance.now();
+    void audio.resume().then(() => {
+      if (!document.hidden && performance.now() - released < 150) play();
+    }).catch(() => {});
+  }
 }
