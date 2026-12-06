@@ -96,13 +96,13 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await expect(page.locator("#name")).toBeVisible();
   await expect(page.locator(".primary")).toBeInViewport();
-  await page.getByRole("button", { name: "Replay portrait" }).click();
+  await page.getByRole("button", { name: "load again? Replay the portrait" }).click();
   await expect(intro).toBeVisible();
   await expect(count).toHaveText(/^[1-9]%$/);
   await page.keyboard.press("Escape");
   await expect(intro).toBeHidden();
   await expect(
-    page.getByRole("button", { name: "Replay portrait" }),
+    page.getByRole("button", { name: "load again? Replay the portrait" }),
   ).toBeFocused();
   await page.evaluate(() => scrollTo(0, innerHeight * 0.24));
   await expect(page.locator("html")).toHaveClass(/motion-name/);

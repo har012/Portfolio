@@ -1,5 +1,5 @@
 import { chapterWalker } from "./walk";
-import { chapters } from "../data/chapters";
+import { chapters, chapterLabels } from "../data/chapters";
 
 const root = document.documentElement;
 const stops = [...document.querySelectorAll<HTMLAnchorElement>(".rail a")];
@@ -31,6 +31,8 @@ function update(snapWalker = false) {
     current = index;
     root.classList.toggle("at-end", index === 5);
     number.textContent = "0" + (index + 1);
+    document.getElementById("mast-chapter-number")!.textContent = number.textContent;
+    document.getElementById("mast-chapter-label")!.textContent = chapterLabels[index];
     title.textContent = chapters[index][1];
     remaining.textContent =
       index === 0

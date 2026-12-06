@@ -33,7 +33,7 @@ export default function Sentinel() {
         role="img"
         aria-label="Reference and selected batch counts on a common scale, zero to twelve records per bin."
       >
-        <g fill="none" stroke="#bdbeb3">
+        <g fill="none" stroke="var(--home-line, #bdbeb3)">
           {[0, 6, 12].map((n) => (
             <path key={n} d={"M32 " + (138 - n * 9) + " H446"} />
           ))}
@@ -57,7 +57,7 @@ export default function Sentinel() {
               y={138 - 9 * batch.selected[i]}
               width="18"
               height={9 * batch.selected[i]}
-              fill="#873f50"
+              fill="var(--berry)"
             />
             <text x={64 + i * 66} y="158" textAnchor="middle">
               {labels[i]}

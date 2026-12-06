@@ -29,7 +29,7 @@ const shots = [
     <Hero />
     <section id="background" class="chapter wider">
       <div class="inner">
-        <div class="eyebrow"><i>02 / 06</i> &nbsp; Background</div><h2>
+        <noscript><div class="eyebrow"><i>02 / 06</i> &nbsp; Background</div></noscript><h2>
           A wider view
         </h2><div class="bio-grid">
           <p>{profile.bio}</p><ol class="timeline">
@@ -54,7 +54,7 @@ const shots = [
     </section>
     <section id="flight" class="chapter">
       <div class="inner">
-        <div class="eyebrow"><i>03 / 06</i> &nbsp; Professional work</div><h2>
+        <noscript><div class="eyebrow"><i>03 / 06</i> &nbsp; Professional work</div></noscript><h2>
           Following a flight
         </h2><div class="spread">
           <Flight client:visible={{ rootMargin: "250px" }} /><div class="prose">
@@ -76,7 +76,7 @@ const shots = [
     </section>
     <section id="sentinel" class="chapter sentinel">
       <div class="inner">
-        <div class="eyebrow"><i>04 / 06</i> &nbsp; Public projects</div><h2>
+        <noscript><div class="eyebrow"><i>04 / 06</i> &nbsp; Public projects</div></noscript><h2>
           Looking again
         </h2><div class="spread">
           <Sentinel client:visible={{ rootMargin: "250px" }} /><div
@@ -150,7 +150,7 @@ const shots = [
     </section>
     <section id="spectra" class="chapter">
       <div class="inner">
-        <div class="eyebrow"><i>05 / 06</i> &nbsp; Outside engineering</div><h2>
+        <noscript><div class="eyebrow"><i>05 / 06</i> &nbsp; Outside engineering</div></noscript><h2>
           One object, three perspectives
         </h2><p>
           I founded Spectra Photography &amp; Videography Club at IIT Roorkee’s
@@ -189,7 +189,7 @@ const shots = [
     </section>
     <section id="contact" class="chapter contact">
       <div class="inner">
-        <div class="eyebrow"><i>06 / 06</i> &nbsp; Contact</div><h2>
+        <noscript><div class="eyebrow"><i>06 / 06</i> &nbsp; Contact</div></noscript><h2>
           Get in touch
         </h2><p class="closing">{profile.contact}</p><p>{profile.open}</p><div
           class="chapter-links"
@@ -199,12 +199,12 @@ const shots = [
           ><a href={profile.linkedin}>LinkedIn ↗</a><a href={profile.github}
             >GitHub ↗</a>
         </div><svg class="twig" viewBox="0 0 280 140" aria-hidden="true"
-          ><g fill="none" stroke="#545650"
+          ><g fill="none" stroke="var(--graphite)"
             ><path
               d="M0 132Q115 117 241 28M117 96q20-25 23-55m42 21q31 9 71-1m-36-18q1-20 12-35"
               stroke-width="1.5"></path></g
           ><g transform="translate(243,26)"
-            ><g class="blossom" fill="#873f50"
+            ><g class="blossom" fill="var(--berry)"
               >{
                 [0, 72, 144, 216, 288].map((a) => (
                   <ellipse

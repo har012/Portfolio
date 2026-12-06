@@ -14,7 +14,7 @@ const social = await getImage({ src: portrait, width: 720, format: "png" });
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={home ? "dark" : undefined}>
   <head
     ><meta charset="utf-8" /><meta
       name="viewport"
@@ -22,6 +22,9 @@ const social = await getImage({ src: portrait, width: 720, format: "png" });
     />{
       home && (
         <script is:inline>
+          try {
+            if (localStorage.getItem("home-theme") === "light") document.documentElement.dataset.theme = "light";
+          } catch {}
           document.documentElement.classList.add("js");if(location.hash &&
           location.hash!=="#portrait")document.documentElement.classList.add("reading");
         </script>
@@ -43,7 +46,7 @@ const social = await getImage({ src: portrait, width: 720, format: "png" });
       content="Harshith R N rendered in a grid of white dots"
     /><meta name="twitter:card" content="summary_large_image" /><meta
       name="theme-color"
-      content={home ? "#191B1A" : "#F2EFE7"}
+      content={home ? "#000000" : "#F2EFE7"}
     />
     {
       home && (

@@ -59,6 +59,54 @@
 * {
   box-sizing: border-box;
 }
+html[data-theme] {
+  --carbon: #000;
+  --rose: #ed424b;
+  background: var(--home-bg);
+  color: var(--home-text);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --home-bg: var(--paper);
+  --home-text: var(--carbon);
+  --home-panel: #faf8f3;
+  --home-line: #bcb7b4;
+  --berry: #ac252f;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --home-bg: var(--carbon);
+  --home-text: var(--paper);
+  --home-panel: #100e10;
+  --home-line: #413b3d;
+  --graphite: #bcb5b7;
+  --berry: var(--rose);
+  --docked-ink: var(--paper);
+  --hero-end: var(--carbon);
+}
+html[data-theme] .chapter {
+  background: var(--home-bg);
+  color: var(--home-text);
+}
+html[data-theme] .chapter,
+html[data-theme] .chapter :is(.timeline li, .exhibit, .batch select, .prediction, .project-entry, .mini, .tiles span, .archive, .shoot, footer) {
+  border-color: var(--home-line);
+}
+html[data-theme] .chapter :is(.exhibit, .mini, .relief, .tiles span, .batch select) {
+  background: var(--home-panel);
+  color: var(--home-text);
+}
+html[data-theme="dark"] .chapter .action {
+  background: var(--paper);
+  color: var(--carbon);
+}
+html[data-theme="dark"] :is(.relief > svg:first-child, .relief canvas, .frames figure > svg, #paper-cuts) {
+  filter: grayscale(1) invert(1);
+}
+html[data-theme="dark"] .flight-map { background: #191619; }
+@media (max-width: 390px) {
+  :root { --dock-size: 21px; }
+}
 body {
   margin: 0;
 }

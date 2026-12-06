@@ -69,7 +69,7 @@ export function startOpening() {
           dockLeft +
           "px;top:" +
           dockTop +
-          "px;font:30px/1 var(--serif);letter-spacing:normal;color:var(--carbon);z-index:15;pointer-events:none;margin:0";
+          "px;font:var(--dock-size,30px)/1 var(--serif);letter-spacing:normal;color:var(--docked-ink,var(--carbon));z-index:15;pointer-events:none;margin:0";
       } else {
         name.style.cssText =
           "position:relative;transform-origin:top left;transform:translate(" +
@@ -83,12 +83,7 @@ export function startOpening() {
       notes.style.opacity = String(1 - Math.min(1, state.travel * 2));
       replay.style.opacity = notes.style.opacity;
       replay.inert = state.travel > 0.5;
-      stage.style.backgroundColor =
-        "rgb(" +
-        [25, 27, 26]
-          .map((c, i) => Math.round(c + ([242, 239, 231][i] - c) * state.paper))
-          .join(",") +
-        ")";
+      stage.style.setProperty("--paper-mix", state.paper * 100 + "%");
       cuts.setAttribute("opacity", String(state.paper));
       ink.setAttribute(
         "d",
@@ -96,7 +91,7 @@ export function startOpening() {
           curve.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join("L"),
       );
       rim.style.opacity = String(state.curve * 0.9);
-      rim.style.color = state.paper > 0.5 ? "#797e70" : "#e5a5b2";
+      rim.style.color = state.paper > 0.5 ? "var(--graphite)" : "var(--rose)";
     }
     measure();
     const tl = gsap.timeline({

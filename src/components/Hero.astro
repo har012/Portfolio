@@ -8,10 +8,11 @@ import Contours from "./Contours.astro";
   <div class="stage">
     <div class="field"><Contours /></div><div class="grain"></div>
     <div class="plate caption-row">
-      <span><b></b> Chapter 01 <i>/</i> Introduction</span>
+      <button class="replay-portrait" data-replay-intro type="button" aria-label="load again? Replay the portrait">
+        <i aria-hidden="true">&#8634;</i> <span>load again?</span>
+      </button>
     </div>
     <div class="title-home"><h1 id="name">{profile.name}</h1></div>
-    <button class="replay-portrait" data-replay-intro type="button">Replay portrait <span aria-hidden="true">&#8634;</span></button>
     <svg
       class="rim"
       viewBox="0 0 1000 1000"
@@ -63,6 +64,52 @@ import Contours from "./Contours.astro";
     </div>
   </div>
 </section>
+<script>
+  const replay = document.querySelector<HTMLButtonElement>("[data-replay-intro]")!;
+  const label = replay.querySelector("span")!;
+  const replies = ["was it cool?", "wanna see me again?"];
+  let visit = 0, pattern = -1, timer = 0;
+  function glitch() {
+    window.clearInterval(timer);
+    const reply = replies[visit++ % replies.length];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      label.textContent = reply;
+      return;
+    }
+    pattern = (pattern + 1 + Math.floor(Math.random() * 2)) % 3;
+    const order = Array.from(reply, (_, i) => i);
+    if (pattern === 1) order.reverse();
+    if (pattern === 2) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+    const noise = "#/%+*?!";
+    let settled = 0;
+    function draw() {
+      label.replaceChildren(...Array.from(reply, (letter, i) => {
+        if (letter === " " || order.indexOf(i) < settled) return letter;
+        const symbol = document.createElement("span");
+        symbol.className = "replay-glitch";
+        symbol.textContent = noise[Math.floor(Math.random() * noise.length)];
+        return symbol;
+      }));
+      if (settled >= reply.length) window.clearInterval(timer);
+      settled += 3;
+    }
+    draw();
+    timer = window.setInterval(draw, 45);
+  }
+  function reset() {
+    window.clearInterval(timer);
+    label.textContent = "load again?";
+  }
+  replay.addEventListener("pointerenter", glitch);
+  replay.addEventListener("pointerleave", reset);
+  replay.addEventListener("focus", () => { if (!replay.matches(":hover")) glitch(); });
+  replay.addEventListener("blur", reset);
+</script>
 <style>
   .opening {
     position: relative;
@@ -83,8 +130,21 @@ import Contours from "./Contours.astro";
     color: var(--paper);
     overflow: clip;
     isolation: isolate;
-    background: var(--carbon);
+    background: color-mix(in srgb, var(--hero-surface, var(--carbon)), var(--hero-end, var(--paper)) var(--paper-mix, 0%));
   }
+  :global(html[data-theme="dark"]) .stage {
+    background-image: radial-gradient(ellipse at 98% 70%, #400e152e, transparent 55%),
+      radial-gradient(ellipse at 0% 30%, #400e1524, transparent 45%);
+  }
+  :global(html[data-theme="light"]) .opening {
+    --hero-surface: var(--paper);
+    background: var(--paper);
+  }
+  :global(html[data-theme="light"]) .stage { color: var(--carbon); }
+  :global(html[data-theme="light"]) .plate { color: var(--graphite); }
+  :global(html[data-theme="light"]) .location { color: var(--berry); }
+  :global(html[data-theme="light"]) .field { filter: brightness(.52); }
+  :global(html[data-theme="light"]) .primary { background: var(--carbon); color: var(--paper); }
   .field {
     position: absolute;
     inset: 12% 0 14%;
@@ -106,25 +166,16 @@ import Contours from "./Contours.astro";
     left: var(--gutter);
     right: var(--gutter);
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     font: 10px var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.13em;
     color: #ccccc0;
   }
-  .plate span {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
+  .replay-portrait :global(.replay-glitch) { color: #ed424b; }
   .plate i {
     color: #898d82;
     font-style: normal;
-  }
-  .plate b {
-    width: 22px;
-    height: 2px;
-    background: var(--rose);
   }
   .title-home {
     position: absolute;
@@ -144,7 +195,19 @@ import Contours from "./Contours.astro";
     margin: 0;
     pointer-events: none;
   }
-  .replay-portrait{position:absolute;z-index:5;top:61%;left:50%;transform:translateX(-50%);padding:8px 3px;border:0;border-bottom:1px solid #73756d;background:none;color:var(--paper);font:13px var(--sans)}.replay-portrait span{margin-left:7px}:global(html:not(.js)) .replay-portrait{display:none}
+  .replay-portrait {
+    display: inline-flex;
+    align-items: center;
+    gap: .6em;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: 12px var(--mono);
+  }
+  .replay-portrait i { font-size: 18px; color: inherit; }
+  :global(html:not(.js)) .replay-portrait { display: none; }
   .rim {
     position: absolute;
     top: 0;
@@ -182,7 +245,7 @@ import Contours from "./Contours.astro";
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #dfb6bf;
+    color: var(--graphite);
     font-size: 10px;
     letter-spacing: 0.12em;
     margin-bottom: 12px;
@@ -265,12 +328,6 @@ import Contours from "./Contours.astro";
       font-size: 9px;
       letter-spacing: 0.065em;
     }
-    .plate span {
-      gap: 7px;
-    }
-    .plate b {
-      width: 12px;
-    }
     .title-home {
       top: 40%;
       z-index: 3;
@@ -280,7 +337,7 @@ import Contours from "./Contours.astro";
       font-size: 18vw;
     }
 
-    .replay-portrait {top:50%}
+    .replay-portrait { font-size: 10px; }
     .cross {
       top: 45%;
     }

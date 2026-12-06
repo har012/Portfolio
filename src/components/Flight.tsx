@@ -88,7 +88,7 @@ export default function Flight() {
             <path
               d="M36 0 H0 V36"
               fill="none"
-              stroke="#bfbdaf"
+              stroke="var(--home-line, #bfbdaf)"
               strokeWidth=".6"
             />
           </pattern>
@@ -100,7 +100,7 @@ export default function Flight() {
             href="#flight-ridge"
             transform={"translate(0 " + (i - 8) * 7 + ")"}
             fill="none"
-            stroke="#a9ad9e"
+            stroke="var(--home-line, #a9ad9e)"
             strokeWidth=".8"
           />
         ))}
@@ -108,7 +108,7 @@ export default function Flight() {
           <polyline
             points={coordinates.map((p) => p.join(",")).join(" ")}
             fill="none"
-            stroke="#545650"
+            stroke="var(--graphite)"
             strokeWidth="2"
             strokeDasharray="4 3"
           />
@@ -116,17 +116,17 @@ export default function Flight() {
         <polyline
           points={trail}
           fill="none"
-          stroke="#873f50"
+          stroke="var(--berry)"
           strokeWidth="2.6"
         />
-        <circle cx={x} cy={y} r="11" fill="#873f5022" />
+        <circle cx={x} cy={y} r="11" fill="var(--berry)" fillOpacity=".14" />
         <circle
           cx={x}
           cy={y}
           r="5"
           stroke="#f2efe7"
           strokeWidth="2"
-          fill="#873f50"
+          fill="var(--berry)"
         />
         <text x="538" y="26">
           N ↑

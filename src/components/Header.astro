@@ -1,13 +1,10 @@
 ---
-import { chapters } from "../data/chapters";
+import { chapters, chapterLabels } from "../data/chapters";
 ---
 
 <header class="mast">
-  <div class="mast-brand">
-    <span id="destination" aria-hidden="true">Harshith R N</span><a
-      class="collection"
-      href="#portrait">Three Ways of Seeing</a>
-  </div>
+  <span id="destination" aria-hidden="true">Harshith R N</span>
+  <div class="chapter-marker"><span class="chapter-prefix">Chapter </span><span id="mast-chapter-number">01</span> / <span id="mast-chapter-label">{chapterLabels[0]}</span></div>
   <nav aria-label="Main navigation">
     <details id="chapters-menu">
       <summary
@@ -23,8 +20,29 @@ import { chapters } from "../data/chapters";
         }
       </div>
     </details><a href="#contact">Contact <span aria-hidden="true">↗</span></a>
+    <button id="theme-switch" type="button" aria-label="Light theme" aria-pressed="false" hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" class="sun"/>
+        <path class="sun" d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+        <path class="moon" d="M20.5 14.3A9 9 0 0 1 9.7 3.5a9 9 0 1 0 10.8 10.8Z"/>
+      </svg>
+    </button>
   </nav>
 </header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#theme-switch")!;
+  function applyTheme(light: boolean) {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    toggle.setAttribute("aria-pressed", String(light));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f2efe7" : "#000000");
+  }
+  applyTheme(document.documentElement.dataset.theme === "light");
+  toggle.hidden = false;
+  toggle.onclick = () => {
+    applyTheme(toggle.getAttribute("aria-pressed") !== "true");
+    try { localStorage.setItem("home-theme", document.documentElement.dataset.theme!); } catch {}
+  };
+</script>
 <style>
   .mast {
     height: 72px;
@@ -32,39 +50,35 @@ import { chapters } from "../data/chapters";
     inset: 0 0 auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 0 var(--gutter);
     z-index: 12;
     color: var(--paper);
-    background: var(--carbon);
-  }
-  .mast:after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: var(--gutter);
-    right: var(--gutter);
-    height: 1px;
-    background: currentColor;
-    opacity: 0.2;
-  }
-  .mast-brand {
-    position: relative;
-  }
-  .collection {
-    font: italic 25px var(--serif);
-    white-space: nowrap;
-    text-decoration: none;
+    pointer-events: none;
   }
   #destination {
     position: absolute;
+    left: var(--gutter);
     top: 50%;
     transform: translateY(-50%);
     font: 30px/1 var(--serif);
     white-space: nowrap;
     visibility: hidden;
   }
+  .chapter-marker {
+    margin-right: auto;
+    font: 10px/1.4 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+  @media (min-width: 621px) {
+    :global(html.reading) .chapter-marker { margin-left: 165px; }
+  }
   .mast nav {
+    position: relative;
+    pointer-events: auto;
     display: flex;
     align-items: center;
     gap: 36px;
@@ -76,9 +90,15 @@ import { chapters } from "../data/chapters";
   .mast nav > a span {
     margin-left: 6px;
   }
-  .mast details {
-    position: relative;
+  #theme-switch {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 6px;
+    line-height: 0;
   }
+  #theme-switch[aria-pressed="false"] .moon,
+  #theme-switch[aria-pressed="true"] .sun { display: none; }
   .mast summary {
     display: flex;
     gap: 11px;
@@ -97,10 +117,10 @@ import { chapters } from "../data/chapters";
     position: absolute;
     right: 0;
     top: 34px;
-    background: var(--paper);
-    color: var(--carbon);
+    background: var(--home-panel);
+    color: var(--home-text);
     width: 245px;
-    border: 1px solid #bbb9ad;
+    border: 1px solid var(--home-line);
     box-shadow: 0 14px 32px #0002;
     padding: 8px 15px;
   }
@@ -110,7 +130,7 @@ import { chapters } from "../data/chapters";
     gap: 14px;
     text-decoration: none;
     padding: 11px 0;
-    border-bottom: 1px solid #cccac0;
+    border-bottom: 1px solid var(--home-line);
   }
   .menu-list a:last-child {
     border: 0;
@@ -118,13 +138,10 @@ import { chapters } from "../data/chapters";
   .menu-list a:hover {
     color: var(--berry);
   }
-  :global(html.reading) .mast {
+  :global(html.reading) .mast, :global(html[data-theme="light"]) .mast {
     color: var(--carbon);
-    background: var(--paper);
   }
-  :global(html.reading) .collection {
-    visibility: hidden;
-  }
+  :global(html[data-theme="dark"]) .mast { color: var(--paper); }
   :global(html.reading:not(.motion-name)) #destination {
     visibility: visible;
   }
@@ -132,12 +149,20 @@ import { chapters } from "../data/chapters";
     .mast {
       height: 57px;
     }
+    #destination { top: calc(100% + 8px); }
+    .chapter-marker { font-size: 9px; }
     .mast nav {
       gap: 18px;
       font-size: 13px;
     }
-    .collection {
-      font-size: 21px;
-    }
+  }
+  @media (max-width: 390px) {
+    .mast { padding-inline: 12px; }
+    .mast nav { gap: 6px; }
+    #destination { font-size: var(--dock-size, 21px); }
+  }
+  @media (max-width: 520px) {
+    .chapter-prefix { display: none; }
+    .chapter-marker { letter-spacing: 0; padding-right: 4px; }
   }
 </style>

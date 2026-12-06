@@ -81,7 +81,7 @@ const poses = Object.entries(
     min-width: 165px;
   }
   .counter > span:first-child {
-    color: var(--rose);
+    color: var(--walker-accent, var(--rose));
   }
   .total {
     opacity: 0.65;
@@ -111,7 +111,7 @@ const poses = Object.entries(
   }
   .rail-ink {
     width: var(--progress);
-    background: var(--rose);
+    background: var(--walker-accent, var(--rose));
   }
   .rail a {
     position: absolute;
@@ -131,13 +131,13 @@ const poses = Object.entries(
     border-radius: 50%;
   }
   .rail a[aria-current] i {
-    background: var(--rose);
+    background: var(--walker-accent, var(--rose));
     border-color: var(--rose);
   }
   #walker {
     position: absolute;
     width: auto;
-    height: 71px;
+    height: 68px;
     margin: 0;
     bottom: calc(50% - 2px);
     left: var(--progress);
@@ -147,7 +147,7 @@ const poses = Object.entries(
   #walker[data-facing="left"] {
     transform: translateX(-50%) scaleX(-1);
   }
-  :global(html.reading) #walker {
+  :global(html.reading:not([data-theme="dark"])) #walker, :global(html[data-theme="light"]) #walker {
     filter: brightness(0) saturate(100%);
   }
   .scroll-note {
@@ -158,16 +158,12 @@ const poses = Object.entries(
     font: 18px var(--sans);
     margin-right: 6px;
   }
-  :global(html.reading) .progress {
+  :global(html.reading:not([data-theme="dark"])) .progress, :global(html[data-theme="light"]) .progress {
     background: var(--paper);
     color: var(--carbon);
   }
-  :global(html.reading) :is(#walker, .counter > span:first-child) {
-    color: var(--berry);
-  }
-  :global(html.reading) .rail-ink,
-  :global(html.reading) .rail a[aria-current] i {
-    background: var(--berry);
+  :global(html.reading:not([data-theme="dark"])), :global(html[data-theme="light"]) {
+    --walker-accent: var(--berry);
   }
   @media (max-width: 650px) {
     .progress {
@@ -178,7 +174,7 @@ const poses = Object.entries(
       display: none;
     }
     #walker {
-      height: 60px;
+      height: 57px;
     }
     .rail {
       margin-top: 41px;
