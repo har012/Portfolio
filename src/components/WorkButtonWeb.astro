@@ -69,6 +69,7 @@ const strands = ["#+:.", "+/.*", "#:=.", "*+:/", "+#=:"];
   let frame = 0, previous = 0, releaseTime = 0;
   const blob = { x: 0, y: 0, vx: 0, vy: 0 };
   const bends = paths.map(() => ({ ...blob }));
+  const gaps = paths.slice(1).map(() => ({ rest: 9, phase: 0, width: 9 }));
   let axisX = 1, axisY = 0;
   let strainX = 0, strainY = 0, entered = 0;
 
@@ -152,6 +153,15 @@ const strands = ["#+:.", "+/.*", "#:=.", "*+:/", "+#=:"];
       return i === 0 ? `M${x},${y}` : `H${x}V${y}`;
     });
     patch.setAttribute("d", outline.join("") + "Z");
+    // Accumulate positive gaps along the perimeter so neighboring roots can bunch without crossing.
+    const flow = edge / 26 + length / 32 + (now - entered) / 1100;
+    let span = 0;
+    for (const gap of gaps) {
+      const target = gap.rest * (1 + .42 * Math.sin(flow + gap.phase));
+      gap.width += (target - gap.width) * follow;
+      span += gap.width;
+    }
+    let offset = -span / 2;
     paths.forEach((path, i) => {
       const bend = bends[i];
       if (inside || length < 2) {
@@ -159,7 +169,8 @@ const strands = ["#+:.", "+/.*", "#:=.", "*+:/", "+#=:"];
         path.removeAttribute("d");
         return;
       }
-      const s = edge + (i - 2) * (9 + .65 * Math.sin(t * 2 + i)) * strength;
+      if (i > 0) offset += gaps[i - 1].width;
+      const s = edge + offset * strength;
       const [x, y] = pointAt(s);
       const [beforeX, beforeY] = pointAt(s - 2), [afterX, afterY] = pointAt(s + 2);
       const nx = (afterY - beforeY) / 4, ny = (beforeX - afterX) / 4;
@@ -206,6 +217,11 @@ const strands = ["#+:.", "+/.*", "#:=.", "*+:/", "+#=:"];
     rootX = tipX; rootY = tipY;
     Object.assign(blob, { x: rootX, y: rootY, vx: 0, vy: 0 });
     edge = edgeAt(rootX, rootY);
+    for (const gap of gaps) {
+      gap.rest = 6 + Math.random() * 6;
+      gap.width = gap.rest;
+      gap.phase = Math.random() * 2 * Math.PI;
+    }
     strainX = strainY = 0;
     previous = entered = performance.now();
     draw(previous);
