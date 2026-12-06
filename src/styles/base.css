@@ -39,6 +39,7 @@
     format("woff2");
 }
 :root {
+  scrollbar-width: none;
   --paper: #f2efe7;
   --carbon: #191b1a;
   --graphite: #545650;
