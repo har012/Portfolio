@@ -2,11 +2,13 @@
 import profile from "../data/profile.json";
 import { ridgeHeight } from "../lib/ridge";
 import Contours from "./Contours.astro";
+import WaterRipples from "./WaterRipples.astro";
 ---
 
 <section id="portrait" class="opening" aria-labelledby="name">
   <div class="stage">
-    <div class="field"><Contours /></div><div class="grain"></div>
+    <div class="field"><Contours /></div><WaterRipples /><div class="grain"></div>
+    <div class="pointer-trail" aria-hidden="true"></div>
     <div class="plate caption-row">
       <button class="replay-portrait" data-replay-intro type="button" aria-label="load again? Replay the portrait">
         <i aria-hidden="true">&#8634;</i> <span>load again?</span>
@@ -67,6 +69,7 @@ import Contours from "./Contours.astro";
   </div>
 </section>
 <script>
+  import "../scripts/hero-atmosphere";
   const replay = document.querySelector<HTMLButtonElement>("[data-replay-intro]")!;
   const label = replay.querySelector("span")!;
   const replies = ["was it cool?", "wanna see me again?"];
@@ -154,6 +157,22 @@ import Contours from "./Contours.astro";
     pointer-events: none;
     mask-image: linear-gradient(transparent, #000 15%, #000 87%, transparent);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .field :global(.contours) {
+      transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) scale(1.1);
+      transition: transform 360ms ease-out;
+    }
+  }
+  .pointer-trail {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
+    pointer-events: none;
+    font: 13px/1 var(--mono);
+    color: var(--berry);
+  }
+  .pointer-trail :global(span) { position: absolute; }
   .grain {
     position: absolute;
     inset: 0;

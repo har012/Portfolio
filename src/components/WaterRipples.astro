@@ -1,0 +1,85 @@
+<div class="water-ripples" aria-hidden="true"><i></i><i></i></div>
+<style>
+  .water-ripples {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: inherit;
+  }
+  .water-ripples :global(i) {
+    position: absolute;
+    width: clamp(150px, 22vw, 340px);
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .water-ripples :global(i)::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border: inherit;
+    border-radius: inherit;
+    opacity: .46;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .water-ripples > i {
+      left: 16%;
+      top: 61%;
+      animation: water-wave 8s ease-out infinite paused;
+    }
+    .water-ripples > i:nth-child(2) {
+      left: 85%;
+      top: 38%;
+      animation-delay: -4s;
+    }
+    :global(html:not(.intro-active) .field[data-visible]) + .water-ripples > i {
+      animation-play-state: running;
+    }
+    .water-ripples :global(.pointer-wave) {
+      --crest-opacity: .28;
+      animation: water-wave 1.5s ease-out both;
+    }
+  }
+  @keyframes water-wave {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.06); }
+    12% { opacity: var(--crest-opacity, .13); }
+    75%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+</style>
+<script>
+  import { magneticContours } from "../scripts/magnetic-contours";
+
+  const water = document.querySelector<HTMLElement>(".water-ripples")!;
+  const stage = water.parentElement!;
+  const field = stage.querySelector<HTMLElement>(".field")!;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  function ripple(x: number, y: number) {
+    const rect = water.getBoundingClientRect();
+    const wave = document.createElement("i");
+    wave.className = "pointer-wave";
+    wave.style.left = (x - rect.left) + "px";
+    wave.style.top = (y - rect.top) + "px";
+    wave.addEventListener("animationend", () => wave.remove(), { once: true });
+    water.append(wave);
+  }
+  const magnet = magneticContours(field, ripple);
+  stage.addEventListener("pointermove", event => {
+    if (event.pointerType !== "touch" && motion.matches) magnet.move(event.clientX, event.clientY);
+  });
+  stage.addEventListener("pointerdown", event => {
+    if (motion.matches && event.isPrimary) ripple(event.clientX, event.clientY);
+  });
+  stage.addEventListener("pointerleave", magnet.release);
+  stage.addEventListener("pointercancel", magnet.release);
+  function reset() {
+    magnet.clear();
+    water.querySelectorAll(".pointer-wave").forEach(wave => wave.remove());
+  }
+  motion.addEventListener("change", reset);
+  window.addEventListener("portfolio:intro", () => {
+    if (document.querySelector("#portrait-intro[open]")) reset();
+  });
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) reset(); }).observe(stage);
+</script>

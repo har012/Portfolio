@@ -129,6 +129,17 @@ input[type="range"] {
 button:disabled {
   cursor: default;
 }
+@media (any-pointer: fine) {
+  :root {
+    --droplet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 1.5H10C15.8 1.5 20.5 6.1 20.5 11.8C20.5 16.8 16.7 20.5 11.8 20.5C6.1 20.5 1.5 16 1.5 10.2V3Q1.5 1.5 3 1.5Z' fill='%23000' stroke='%23f2efe7' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2;
+    cursor: var(--droplet), auto;
+  }
+  :root[data-theme="dark"] {
+    --droplet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 1.5H10C15.8 1.5 20.5 6.1 20.5 11.8C20.5 16.8 16.7 20.5 11.8 20.5C6.1 20.5 1.5 16 1.5 10.2V3Q1.5 1.5 3 1.5Z' fill='%23ed424b'/%3E%3C/svg%3E") 2 2;
+  }
+  :is(a, button, select, summary, input, input[type="range"]) { cursor: var(--droplet), pointer; }
+  button:disabled { cursor: var(--droplet), default; }
+}
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
