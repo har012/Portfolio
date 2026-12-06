@@ -1,6 +1,8 @@
+import { pluckString } from "./string-notes";
+
 // Work in each contour's own coordinates so its drift and parallax stay intact.
 export function magneticContours(field: HTMLElement, ripple: (x: number, y: number) => void) {
-  const lines = field.querySelectorAll<SVGUseElement>(".bank use");
+  const lines = Array.from(field.querySelectorAll<SVGUseElement>(".bank use"));
   const outlines = new Map<string, DOMPoint[]>();
   const caught = new Map<SVGUseElement, {
     path: SVGPathElement;
@@ -65,7 +67,11 @@ export function magneticContours(field: HTMLElement, ripple: (x: number, y: numb
   function release() {
     needsCatch = false;
     const now = performance.now();
-    for (const grip of caught.values()) grip.releasedAt ??= now;
+    for (const [line, grip] of caught) {
+      if (grip.releasedAt !== undefined) continue;
+      grip.releasedAt = now;
+      pluckString(lines.indexOf(line));
+    }
   }
 
   function draw(now: number) {
@@ -82,6 +88,7 @@ export function magneticContours(field: HTMLElement, ripple: (x: number, y: numb
         const tip = new DOMPoint(anchor.x + grip.pullX, anchor.y + grip.pullY).matrixTransform(matrix);
         ripple(tip.x, tip.y);
         grip.releasedAt = now;
+        pluckString(lines.indexOf(line));
       }
 
       let spring = 1;

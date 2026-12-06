@@ -308,7 +308,7 @@ const introName = "Harshith R N";
     });
     const navigation = performance.getEntriesByType("navigation")[0];
     if (
-      !location.hash &&
+      (!location.hash || location.hash === "#portrait") &&
       !reduced.matches &&
       navigation?.type !== "back_forward"
     )
