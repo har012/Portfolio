@@ -2,30 +2,37 @@
 export function magneticContours(field: HTMLElement, ripple: (x: number, y: number) => void) {
   const lines = field.querySelectorAll<SVGUseElement>(".bank use");
   const outlines = new Map<string, DOMPoint[]>();
-  let caught: {
-    line: SVGUseElement;
+  const caught = new Map<SVGUseElement, {
     path: SVGPathElement;
     points: DOMPoint[];
     anchor: DOMPoint;
-  } | undefined;
-  let cursorX = 0, cursorY = 0, pullX = 0, pullY = 0;
-  let frame = 0, lastFrame = 0, releasedAt: number | undefined;
+    pullX: number;
+    pullY: number;
+    releasedAt?: number;
+  }>();
+  let cursorX = 0, cursorY = 0, needsCatch = false;
+  let frame = 0, lastFrame = 0;
+
+  function restore(line: SVGUseElement) {
+    line.removeAttribute("visibility");
+    caught.get(line)?.path.remove();
+    caught.delete(line);
+  }
 
   function clear() {
     cancelAnimationFrame(frame);
-    frame = lastFrame = pullX = pullY = 0;
-    releasedAt = undefined;
-    caught?.line.removeAttribute("visibility");
-    caught?.path.remove();
-    caught = undefined;
+    frame = lastFrame = 0;
+    needsCatch = false;
+    for (const line of caught.keys()) restore(line);
   }
 
-  function catchLine() {
+  function catchLines() {
     const bounds = field.getBoundingClientRect();
     if (cursorY < bounds.top || cursorY > bounds.bottom) return;
-    let nearest: { line: SVGUseElement; points: DOMPoint[]; anchor: DOMPoint } | undefined;
-    let best = 12 ** 2;
     for (const line of lines) {
+      if (caught.has(line)) continue;
+      let anchor: DOMPoint | undefined;
+      let best = 12 ** 2;
       const matrix = line.getScreenCTM();
       if (!matrix) continue;
       const id = line.href.baseVal;
@@ -42,65 +49,69 @@ export function magneticContours(field: HTMLElement, ripple: (x: number, y: numb
         const distance = x * x + y * y;
         if (distance < best) {
           best = distance;
-          nearest = { line, points, anchor: point };
+          anchor = point;
         }
       }
+      if (!anchor) continue;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("transform", line.getAttribute("transform")!);
+      path.setAttribute("stroke-width", line.getAttribute("stroke-width")!);
+      line.after(path);
+      line.setAttribute("visibility", "hidden");
+      caught.set(line, { path, points, anchor, pullX: 0, pullY: 0 });
     }
-    if (!nearest) return;
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("transform", nearest.line.getAttribute("transform")!);
-    path.setAttribute("stroke-width", nearest.line.getAttribute("stroke-width")!);
-    nearest.line.after(path);
-    nearest.line.setAttribute("visibility", "hidden");
-    caught = { ...nearest, path };
   }
 
   function release() {
-    if (caught && releasedAt === undefined) releasedAt = performance.now();
-    else if (!caught) clear();
+    needsCatch = false;
+    const now = performance.now();
+    for (const grip of caught.values()) grip.releasedAt ??= now;
   }
 
   function draw(now: number) {
     frame = 0;
-    if (!caught) catchLine();
-    if (!caught) return;
-    const { line, path, points, anchor } = caught;
-    const matrix = line.getScreenCTM();
-    if (!matrix) return clear();
-    const rest = anchor.matrixTransform(matrix);
-    if (releasedAt === undefined && Math.hypot(cursorX - rest.x, cursorY - rest.y) > 86) {
-      const tip = new DOMPoint(anchor.x + pullX, anchor.y + pullY).matrixTransform(matrix);
-      ripple(tip.x, tip.y);
-      release();
-    }
+    if (needsCatch) catchLines();
+    needsCatch = false;
+    const follow = 1 - Math.exp(-(lastFrame ? now - lastFrame : 16) / 38);
+    for (const [line, grip] of caught) {
+      const { path, points, anchor } = grip;
+      const matrix = line.getScreenCTM();
+      if (!matrix) { restore(line); continue; }
+      const rest = anchor.matrixTransform(matrix);
+      if (grip.releasedAt === undefined && Math.hypot(cursorX - rest.x, cursorY - rest.y) > 86) {
+        const tip = new DOMPoint(anchor.x + grip.pullX, anchor.y + grip.pullY).matrixTransform(matrix);
+        ripple(tip.x, tip.y);
+        grip.releasedAt = now;
+      }
 
-    let spring = 1;
-    if (releasedAt !== undefined) {
-      const elapsed = Math.max(0, now - releasedAt);
-      if (elapsed >= 520) return clear();
-      spring = Math.exp(-elapsed / 110) * Math.cos(elapsed / 46);
-    } else {
-      const target = new DOMPoint(cursorX, cursorY).matrixTransform(matrix.inverse());
-      const follow = 1 - Math.exp(-(lastFrame ? now - lastFrame : 16) / 38);
-      pullX += (target.x - anchor.x - pullX) * follow;
-      pullY += (target.y - anchor.y - pullY) * follow;
+      let spring = 1;
+      if (grip.releasedAt !== undefined) {
+        const elapsed = Math.max(0, now - grip.releasedAt);
+        if (elapsed >= 520) { restore(line); continue; }
+        spring = Math.exp(-elapsed / 110) * Math.cos(elapsed / 46);
+      } else {
+        const target = new DOMPoint(cursorX, cursorY).matrixTransform(matrix.inverse());
+        grip.pullX += (target.x - anchor.x - grip.pullX) * follow;
+        grip.pullY += (target.y - anchor.y - grip.pullY) * follow;
+      }
+      // Taper the pull over 88 screen pixels on either side of the grabbed point.
+      path.setAttribute("d", points.map((point, i) => {
+        const x = point.x - anchor.x, y = point.y - anchor.y;
+        const radius = Math.hypot(matrix.a * x + matrix.c * y, matrix.b * x + matrix.d * y);
+        const weight = Math.max(0, 1 - radius / 88);
+        const bend = weight * weight * (3 - 2 * weight) * spring;
+        return (i ? "L" : "M") + (point.x + grip.pullX * bend).toFixed(2) + "," + (point.y + grip.pullY * bend).toFixed(2);
+      }).join("") + "Z");
     }
-    lastFrame = now;
-    // Taper the pull over 88 screen pixels on either side of the grabbed point.
-    path.setAttribute("d", points.map((point, i) => {
-      const x = point.x - anchor.x, y = point.y - anchor.y;
-      const radius = Math.hypot(matrix.a * x + matrix.c * y, matrix.b * x + matrix.d * y);
-      const weight = Math.max(0, 1 - radius / 88);
-      const bend = weight * weight * (3 - 2 * weight) * spring;
-      return (i ? "L" : "M") + (point.x + pullX * bend).toFixed(2) + "," + (point.y + pullY * bend).toFixed(2);
-    }).join("") + "Z");
-    frame = requestAnimationFrame(draw);
+    lastFrame = caught.size ? now : 0;
+    if (caught.size) frame = requestAnimationFrame(draw);
   }
 
   return {
     move(x: number, y: number) {
       cursorX = x;
       cursorY = y;
+      needsCatch = true;
       if (!frame) frame = requestAnimationFrame(draw);
     },
     release,
