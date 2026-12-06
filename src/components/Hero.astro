@@ -3,6 +3,7 @@ import profile from "../data/profile.json";
 import { ridgeHeight } from "../lib/ridge";
 import Contours from "./Contours.astro";
 import WaterRipples from "./WaterRipples.astro";
+import WorkButtonWeb from "./WorkButtonWeb.astro";
 ---
 
 <section id="portrait" class="opening" aria-labelledby="name">
@@ -60,9 +61,9 @@ import WaterRipples from "./WaterRipples.astro";
         </p>
       </div>
       <div class="actions">
-        <a href="#flight" class="action primary"
+        <WorkButtonWeb><a href="#flight" class="action primary"
           >Explore my work <span aria-hidden="true">↘</span></a
-        ><a class="secondary" href={profile.linkedin}
+        ></WorkButtonWeb><a class="secondary" href={profile.linkedin}
           >Connect on LinkedIn <span aria-hidden="true">↗</span></a>
       </div>
     </div>
