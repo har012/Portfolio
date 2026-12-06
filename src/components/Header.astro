@@ -30,6 +30,7 @@ import { chapters, chapterLabels } from "../data/chapters";
   </nav>
 </header>
 <script>
+  import inkMask from "../assets/theme-ink.png?url";
   const toggle = document.querySelector<HTMLButtonElement>("#theme-switch")!;
   function applyTheme(light: boolean) {
     document.documentElement.dataset.theme = light ? "light" : "dark";
@@ -38,11 +39,57 @@ import { chapters, chapterLabels } from "../data/chapters";
   }
   applyTheme(document.documentElement.dataset.theme === "light");
   toggle.hidden = false;
-  toggle.onclick = () => {
-    applyTheme(toggle.getAttribute("aria-pressed") !== "true");
-    try { localStorage.setItem("home-theme", document.documentElement.dataset.theme!); } catch {}
+  let switching = false;
+  toggle.onclick = async () => {
+    if (switching) return;
+    const root = document.documentElement;
+    const light = toggle.getAttribute("aria-pressed") !== "true";
+    function switchTheme() {
+      applyTheme(light);
+      try { localStorage.setItem("home-theme", root.dataset.theme!); } catch {}
+    }
+    if (!document.startViewTransition || !CSS.supports("mask-image", "linear-gradient(black, black)") ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      switchTheme();
+      return;
+    }
+    const rect = toggle.getBoundingClientRect();
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty("--ink-mask", `url("${inkMask}")`);
+    root.style.setProperty("--ink-x", x + "px");
+    root.style.setProperty("--ink-y", y + "px");
+    root.style.setProperty("--ink-radius", Math.ceil(reach * 1.65) + "px");
+    switching = true;
+    root.classList.add("theme-wash");
+    try {
+      await document.startViewTransition(switchTheme).finished;
+    } finally {
+      switching = false;
+      root.classList.remove("theme-wash");
+      for (const key of ["--ink-mask", "--ink-x", "--ink-y", "--ink-radius"]) root.style.removeProperty(key);
+    }
   };
 </script>
+<style is:inline>
+  html.theme-wash::view-transition-old(root),
+  html.theme-wash::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html.theme-wash::view-transition-new(root) {
+    mask-image: var(--ink-mask);
+    mask-repeat: no-repeat;
+    animation: theme-ink-spread 1.05s cubic-bezier(.4,.1,.25,1) both;
+  }
+  @keyframes theme-ink-spread {
+    from { mask-size: 0px 0px; mask-position: var(--ink-x) var(--ink-y); }
+    to {
+      mask-size: calc(2 * var(--ink-radius)) calc(2 * var(--ink-radius));
+      mask-position: calc(var(--ink-x) - var(--ink-radius)) calc(var(--ink-y) - var(--ink-radius));
+    }
+  }
+</style>
 <style>
   .mast {
     height: 72px;
