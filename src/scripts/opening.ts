@@ -121,7 +121,8 @@ export function startOpening() {
       .to(state, { curve: 1, duration: 0.35 }, 0.43)
       .addLabel("dock", 0.52)
       .to(state, { travel: 1, duration: 0.33 }, 0.52)
-      .to(letters, { "--ascii": "0%", duration: 0.035, ease: "sine.inOut" }, 0.815)
+      .fromTo(".chapter-marker", { "--chapter-shift": "0px" }, { "--chapter-shift": "165px", duration: 0.33, ease: "sine.inOut" }, "dock")
+      .to(letters, { "--ascii": "0%", duration: 0.04, stagger: 0.012, ease: "sine.inOut" }, 0.85)
       .addLabel("paper", 0.85)
       .to(state, { paper: 1, duration: 0.15 }, 0.85);
     const layout = () => ScrollTrigger.refresh();

@@ -200,6 +200,9 @@ import Contours from "./Contours.astro";
   #name:global(.has-name-dust) [data-glyph] {
     -webkit-text-fill-color: color-mix(in srgb, currentColor calc(100% - var(--ascii, 0%)), transparent);
   }
+  #name:global(.has-name-dust.detached-name) [data-glyph] {
+    color: color-mix(in srgb, currentColor, #ed424b var(--ascii, 0%));
+  }
   .stage :global(.name-dust) {
     position: absolute;
     inset: 0;

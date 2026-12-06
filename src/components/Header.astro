@@ -124,7 +124,8 @@ import { spring } from "motion";
     white-space: nowrap;
   }
   @media (min-width: 621px) {
-    :global(html.reading) .chapter-marker { margin-left: 165px; }
+    :global(html.motion-name) .chapter-marker { transform: translateX(var(--chapter-shift, 0px)); }
+    :global(html.reading:not(.motion-name)) .chapter-marker { margin-left: 165px; }
   }
   .mast nav {
     position: relative;
