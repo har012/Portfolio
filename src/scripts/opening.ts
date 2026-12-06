@@ -1,4 +1,5 @@
 import { ridgeHeight } from "../lib/ridge";
+import { createNameDust } from "./name-dust";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
@@ -13,6 +14,9 @@ export function startOpening() {
     const name = document.getElementById("name")!,
       home = name.parentElement!,
       dest = document.getElementById("destination")!;
+    const letters = Array.from(name.querySelectorAll<HTMLElement>("[data-glyph]"));
+    const dust = createNameDust(stage, letters);
+    name.classList.toggle("has-name-dust", !!dust);
     const notes = stage.querySelector<HTMLElement>(".hero-notes")!;
     const replay = stage.querySelector<HTMLElement>(".replay-portrait")!;
     const root = document.documentElement;
@@ -44,7 +48,6 @@ export function startOpening() {
       const box = meter.getBoundingClientRect();
       home.style.width = box.width + "px";
       home.style.height = box.height + "px";
-      meter.remove();
       const origin = home.getBoundingClientRect(),
         target = dest.getBoundingClientRect(),
         stageTop = stage.getBoundingClientRect().top;
@@ -53,6 +56,8 @@ export function startOpening() {
       dx = target.left - origin.left;
       dy = target.top - (origin.top - stageTop);
       endScale = target.width / box.width;
+      dust?.measure(meter, origin);
+      meter.remove();
     }
     function draw() {
       const settled = state.travel >= 0.9999;
@@ -80,6 +85,7 @@ export function startOpening() {
           (state.scale * (1 - state.travel) + endScale * state.travel) +
           ")";
       }
+      dust?.draw(state.scale, state.travel, dx, dy, endScale);
       notes.style.opacity = String(1 - Math.min(1, state.travel * 2));
       replay.style.opacity = notes.style.opacity;
       replay.inert = state.travel > 0.5;
@@ -111,9 +117,11 @@ export function startOpening() {
     });
     tl.addLabel("name", 0)
       .to(state, { scale: 1.045, duration: 0.55 }, 0)
+      .fromTo(letters, { "--ascii": "0%" }, { "--ascii": "100%", duration: 0.075, stagger: 0.043 }, 0.015)
       .to(state, { curve: 1, duration: 0.35 }, 0.43)
-      .addLabel("dock", 0.55)
-      .to(state, { travel: 1, duration: 0.3, ease: "power1.inOut" }, 0.55)
+      .addLabel("dock", 0.52)
+      .to(state, { travel: 1, duration: 0.33 }, 0.52)
+      .to(letters, { "--ascii": "0%", duration: 0.025 }, 0.825)
       .addLabel("paper", 0.85)
       .to(state, { paper: 1, duration: 0.15 }, 0.85);
     const layout = () => ScrollTrigger.refresh();
@@ -126,6 +134,8 @@ export function startOpening() {
       tl.kill();
 
       home.append(name);
+      dust?.remove();
+      name.classList.remove("has-name-dust");
       name.classList.remove("detached-name");
       name.removeAttribute("style");
       home.removeAttribute("style");
