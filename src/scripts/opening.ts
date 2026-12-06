@@ -106,8 +106,8 @@ export function startOpening() {
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: () => "+=" + stage.offsetHeight,
-        scrub: true,
+        end: () => "+=" + (section.offsetHeight - stage.offsetHeight),
+        scrub: 0.45,
         invalidateOnRefresh: true,
         onRefresh: () => {
           measure();
@@ -117,11 +117,11 @@ export function startOpening() {
     });
     tl.addLabel("name", 0)
       .to(state, { scale: 1.045, duration: 0.55 }, 0)
-      .fromTo(letters, { "--ascii": "0%" }, { "--ascii": "100%", duration: 0.075, stagger: 0.043 }, 0.015)
+      .fromTo(letters, { "--ascii": "0%" }, { "--ascii": "100%", duration: 0.09, stagger: 0.036, ease: "sine.inOut" }, 0.015)
       .to(state, { curve: 1, duration: 0.35 }, 0.43)
       .addLabel("dock", 0.52)
       .to(state, { travel: 1, duration: 0.33 }, 0.52)
-      .to(letters, { "--ascii": "0%", duration: 0.025 }, 0.825)
+      .to(letters, { "--ascii": "0%", duration: 0.035, ease: "sine.inOut" }, 0.815)
       .addLabel("paper", 0.85)
       .to(state, { paper: 1, duration: 0.15 }, 0.85);
     const layout = () => ScrollTrigger.refresh();
