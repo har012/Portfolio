@@ -1,7 +1,7 @@
 export const chapters = [
   ["portrait", "Introduction"],
   ["background", "A wider view"],
-  ["flight", "Following a flight"],
+  ["flight", "AquaAirX Autonomous System"],
   ["sentinel", "Looking again"],
   ["spectra", "Three perspectives"],
   ["contact", "Contact"],

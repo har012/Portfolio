@@ -5,7 +5,7 @@ import PortraitIntro from "../components/PortraitIntro.astro";
 import Hero from "../components/Hero.astro";
 import Walker from "../components/Walker.astro";
 import BackgroundJourney from "../components/BackgroundJourney.astro";
-import Flight from "../components/Flight";
+import ProfessionalWork from "../components/ProfessionalWork.astro";
 import Sentinel from "../components/Sentinel";
 import SmallExhibit from "../components/SmallExhibit";
 import Court from "../components/Court.astro";
@@ -28,28 +28,7 @@ const shots = [
   ><PortraitIntro /><Header /><main id="main">
     <Hero />
     <BackgroundJourney />
-    <section id="flight" class="chapter">
-      <div class="inner">
-        <noscript><div class="eyebrow"><i>03 / 06</i> &nbsp; Professional work</div></noscript><h2>
-          Following a flight
-        </h2><div class="spread">
-          <Flight client:visible={{ rootMargin: "250px" }} /><div class="prose">
-            <div class="eyebrow">AquaAirX Autonomous Systems</div><h3>
-              One point, two views.
-            </h3><p>
-              In flight, the newest dot tells an operator where the aircraft is.
-              After landing, that same dot becomes a moment the team can
-              revisit.
-            </p><p>
-              I worked on Node.js/WebSocket telemetry, React/Redux operator
-              views and Qt/QML interfaces. Geospatial analysis and
-              Python-assisted reporting helped us read the flight again.
-            </p><a class="linkline" href={projectPath("aquaairx")}
-              >Read the case study ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
+    <ProfessionalWork />
     <section id="sentinel" class="chapter sentinel">
       <div class="inner">
         <noscript><div class="eyebrow"><i>04 / 06</i> &nbsp; Public projects</div></noscript><h2>

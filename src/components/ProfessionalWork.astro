@@ -1,0 +1,44 @@
+---
+import Flight from "./Flight";
+import { source } from "../lib/content";
+---
+
+<section id="flight" class="chapter work" aria-labelledby="work-title">
+  <div class="inner">
+    <header class="work-head">
+      <div>
+        <div class="eyebrow">Bengaluru, Karnataka <i> / </i> Jun 2024 – Nov 2025</div>
+        <h2 id="work-title">AquaAirX <em>Autonomous System</em></h2>
+        <p>Software Developer Intern <span>→</span> Software Development Engineer I</p>
+      </div>
+      <div class="work-links">
+        <a href={source("aquaairx").url}>LinkedIn ↗</a>
+        <a href="/projects/aquaairx.md">Markdown ↗</a>
+      </div>
+    </header>
+    <Flight station client:visible={{ rootMargin: "250px" }} />
+    <div class="work-notes">
+      <div><h3>Ground control</h3><p>I built React and Redux flight displays for mission planning and monitoring across 50+ autonomous flight tests. On desktop, the Qt/QML interface refreshed in under 200 ms.</p></div>
+      <div><h3>Live telemetry</h3><p>I developed Node.js and WebSocket services that cut telemetry update delays by 30%, so operators could follow the aircraft as it moved.</p></div>
+      <div><h3>After the flight</h3><p>I built geospatial and sonar analytics on AWS and used YOLO and OpenCV to detect underwater objects. Automating post-mission reports with Python cut manual analysis time by 50%.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { padding-block: clamp(78px, 7vw, 118px); }
+  .work-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 30px; }
+  .work-head h2 { font-size: clamp(45px, 5.8vw, 100px); margin: 10px 0 8px; line-height: .99; }
+  .work-head em { color: var(--graphite); font-weight: 400; }
+  .work-head p { color: var(--graphite); font-size: 15px; }
+  .work-head p span { color: var(--berry); }
+  .work-links { display: flex; gap: 8px; }
+  .work-links a { padding: 9px 14px; border: 1px solid var(--home-line); border-radius: 3px; font: 12px var(--mono); text-decoration: none; white-space: nowrap; }
+  .work-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(22px, 4vw, 72px); margin-top: 32px; }
+  .work-notes h3 { font-size: clamp(27px, 2.5vw, 40px); margin-bottom: 10px; }
+  .work-notes p { color: var(--graphite); font-size: 15px; }
+  @media (max-width: 760px) {
+    .work-head { align-items: start; flex-direction: column; gap: 15px; }
+    .work-notes { grid-template-columns: 1fr; }
+  }
+</style>

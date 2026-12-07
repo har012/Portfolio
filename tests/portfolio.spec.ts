@@ -128,7 +128,9 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("#flight output")).toHaveText(/00:01/);
-  await page.locator('#flight a[href="/projects/aquaairx/"]').click();
+  await expect(page.locator("#flight").getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com\/in\//);
+  await expect(page.locator("#flight").getByRole("link", { name: "Markdown" })).toHaveAttribute("href", "/projects/aquaairx.md");
+  await page.goto("/projects/aquaairx/");
   await expect(page.locator("h1")).toHaveText("AquaAirX Autonomous Systems");
   const flightIsland = page.locator('astro-island[component-url*="Flight."]');
   await replay.scrollIntoViewIfNeeded();
@@ -208,10 +210,8 @@ test("static and reduced-motion access, direct URLs, reflow", async ({
   const staticPage = await context.newPage();
   await staticPage.goto(process.env.TEST_URL || "http://localhost:4321");
   await staticPage.getByRole("link", { name: "Explore my work" }).click();
-  await staticPage.locator("#flight .linkline").click();
-  await expect(
-    staticPage.getByRole("heading", { name: "My contribution" }),
-  ).toBeVisible();
+  await expect(staticPage.locator("#flight h2")).toHaveText("AquaAirX Autonomous System");
+  await expect(staticPage.locator('#flight a[href="/projects/aquaairx.md"]')).toBeVisible();
   await context.close();
   for (const path of ["/llms.txt", "/about.md", "/projects/ml-sentinel.md"]) {
     const response = await request.get(path);

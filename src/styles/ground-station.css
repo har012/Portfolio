@@ -1,0 +1,73 @@
+.gcs {
+  color-scheme: dark;
+  color: #f2efe7;
+  background: #141416;
+  border: 1px solid #424044;
+  border-radius: 8px;
+  overflow: hidden;
+  font: 12px/1.4 var(--mono);
+}
+.gcs-bar {
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  min-height: 52px; padding: 10px 18px; border-bottom: 1px solid #4c3a40;
+  background: linear-gradient(100deg, #1c232b, #211a20 56%, #381b21);
+}
+.gcs-bar strong { font: 600 20px var(--sans); letter-spacing: -.04em; }
+.gcs-bar strong i { color: #f65b60; padding-right: 5px; }
+.gcs-bar > span { border-left: 1px solid #625257; padding-left: 18px; }
+.gcs-bar > span, .gcs-bar b, .gcs small, .gcs figcaption {
+  font: 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.gcs-bar b { margin-left: auto; color: #ffc1bf; }
+.gcs-bar b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: #ff5c60; }
+.gcs-field { display: grid; grid-template-columns: minmax(0,1fr) 108px; background: #191e20; }
+.gcs-chart { position: relative; overflow: hidden; min-width: 0; }
+.gcs-map { width: 100%; height: 100%; display: block; position: absolute; inset: 0; }
+.gcs-chart { aspect-ratio: 606 / 261; }
+.gcs-previews { position: absolute; bottom: 10px; left: 10px; display: flex; gap: 5px; pointer-events: none; }
+.gcs-previews figure { width: clamp(80px, 9vw, 135px); margin: 0; border: 1px solid #68666a; background: #19191c; }
+.gcs-previews svg { display: block; width: 100%; }
+.gcs figcaption { padding: 4px 6px; font-size: 8px; color: #dbd7d0; }
+.gcs-instruments {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; padding: 12px; border-left: 1px solid #414246; background: #19191c;
+}
+.gcs-dial {
+  position: relative; display: grid; place-items: center; width: 60px; aspect-ratio: 1;
+  border-radius: 50%; border: 2px solid #51545a; box-shadow: 0 0 0 2px #0b0b0d;
+}
+.gcs-dial.attitude { background: linear-gradient(#435f72 49%, #dfcab3 49% 51%, #605245 51%); }
+.gcs-dial.attitude::before { content: ""; width: 46%; height: 24%; position: absolute; border-block: 1px solid #dbd5c3; }
+.gcs-dial.compass { background: repeating-conic-gradient(#777 0 1deg, transparent 1deg 30deg), #23252b; }
+.gcs-dial.compass::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #23252b; }
+.gcs-dial.compass i { position: absolute; inset: 2px 40%; }
+.gcs-dial.compass i::before { content: ""; display: block; height: 42%; background: #ff676a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.gcs-dial span { position: relative; color: white; font-size: 10px; }
+.gcs-instruments small { color: #bbb8b4; margin-bottom: 8px; }
+.gcs-layers { display: grid; gap: 4px; width: 100%; }
+.gcs button { color: #e7e1db; background: #202023; border: 1px solid #444447; padding: 6px 10px; border-radius: 3px; }
+.gcs-layers button { text-align: left; font-size: 11px; }
+.gcs-layers button[aria-pressed="true"] { border-left: 2px solid #ed555a; background: #302427; }
+.gcs button:hover { border-color: #bca4a5; }
+.gcs button:focus-visible, .gcs input:focus-visible { outline: 2px solid #fff0d9; outline-offset: 1px; }
+.gcs-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; padding: 12px 18px; border-top: 1px solid #444448; }
+.gcs-strip div { display: grid; gap: 3px; }
+.gcs-strip small { color: #aaa6a7; }
+.gcs-strip strong, .gcs-strip output { font: 14px var(--mono); color: #f2efe7; font-variant-numeric: tabular-nums; }
+.gcs-strip button { margin-left: auto; }
+.gcs-scrub { display: flex; align-items: center; gap: 18px; padding: 10px 18px; border-top: 1px solid #39393b; }
+.gcs-scrub input { flex: 1; min-width: 0; accent-color: #ed555a; }
+@media (max-width: 760px) {
+  .gcs-bar, .gcs-strip { gap: 8px 12px; padding: 10px; }
+  .gcs-bar > span { border: 0; padding: 0; letter-spacing: 0; }
+  .gcs-field { display: block; }
+  .gcs-chart { aspect-ratio: auto; height: 261px; }
+  .gcs-map { width: max(100%, 606px); left: clamp(calc(100% - 606px), calc(50% - var(--craft-x)), 0px); }
+  .gcs-instruments { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding: 8px 10px; gap: 8px; border-left: 0; border-top: 1px solid #404045; }
+  .gcs-dial { width: 32px; }
+  .gcs-instruments small { margin: 0; font-size: 8px; }
+  .gcs-layers { display: flex; width: auto; flex-wrap: wrap; margin-left: auto; }
+  .gcs-layers button { padding: 5px 7px; }
+  .gcs-strip { display: grid; grid-template-columns: 1fr 1fr; }
+  .gcs-strip button { grid-column: span 2; margin: 0; }
+}

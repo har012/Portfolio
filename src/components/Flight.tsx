@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ridgeHeight } from "../lib/ridge";
 import exhibit from "../data/exhibits.json";
+import GroundStation from "./GroundStation";
 const coordinates: number[][] = exhibit.track;
 const end = (coordinates.length - 1) * 10;
 // Register the foreground paper cut to the first two positions of the track.
@@ -27,7 +28,7 @@ function timestamp(v: number) {
     (v % 60).toString().padStart(2, "0")
   );
 }
-export default function Flight() {
+export default function Flight({ station = false }: { station?: boolean }) {
   const [time, setTime] = useState(35),
     [replay, setReplay] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -39,7 +40,9 @@ export default function Flight() {
     const sync = () => {
       clearInterval(timer);
       if (visible && !document.hidden && !motion.matches)
-        timer = setInterval(() => setTime((t) => (t + 1) % (end + 1)), 750);
+        timer = station
+          ? setInterval(() => setTime((t) => t >= end ? 0 : Math.min(end, t + .125)), 125)
+          : setInterval(() => setTime((t) => (t + 1) % (end + 1)), 750);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -54,8 +57,17 @@ export default function Flight() {
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
     };
-  }, [replay]);
+  }, [replay, station]);
   const [x, y] = position(time);
+  if (station) {
+    const segment = Math.min(Math.floor(time / 10), coordinates.length - 2);
+    const dx = coordinates[segment + 1][0] - coordinates[segment][0];
+    const dy = coordinates[segment + 1][1] - coordinates[segment][1];
+    return <div ref={container}><GroundStation x={x} y={y} time={Math.floor(time)} end={end}
+      clock={timestamp(Math.floor(time))} heading={(Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360}
+      speed={Math.hypot(dx, dy) / 10} replay={replay} onScrub={setTime}
+      onReplay={() => { setTime(Math.floor(time)); setReplay(!replay); }} /></div>;
+  }
   const trail = Array.from({ length: Math.min(time, 13) + 1 }, (_, i) =>
     position(time - Math.min(time, 13) + i).join(","),
   ).join(" ");
