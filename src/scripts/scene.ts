@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { ridgeHeight } from "../lib/ridge";
 import { loadPortraitField } from "./portrait-field";
 
 export function mountArtwork(
@@ -7,7 +6,6 @@ export function mountArtwork(
 ) {
   const dialog = document.querySelector<HTMLDialogElement>("#portrait-intro")!;
   const frame = document.getElementById("portrait-frame")!;
-  const relief = document.getElementById("relief")!;
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
   if (!gl) return;
@@ -21,53 +19,14 @@ export function mountArtwork(
   });
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
   camera.position.z = 2;
-  const terrain = new THREE.Scene(),
-    ridges: THREE.Mesh[] = [];
-  for (let layer = 0; layer < 3; layer++) {
-    const points: number[] = [],
-      indices: number[] = [];
-    for (let i = 0; i <= 160; i++) {
-      const t = i / 160;
-      const h = ridgeHeight(t, layer);
-      points.push(
-        t * 2.08 - 1.04,
-        1 - (h / 265) * 2,
-        layer * 0.03,
-        t * 2.08 - 1.04,
-        -1.1,
-        layer * 0.03 + 0.02,
-      );
-      if (i) {
-        const a = i * 2;
-        indices.push(a - 2, a - 1, a, a, a - 1, a + 1);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
-    g.setIndex(indices);
-    g.computeVertexNormals();
-    const m = new THREE.MeshLambertMaterial({
-      color: [0xdadbd2, 0xc6c9bc, 0xacb3a2][layer],
-      side: THREE.DoubleSide,
-    });
-    const ridge = new THREE.Mesh(g, m);
-    ridges.push(ridge);
-    terrain.add(ridge);
-  }
-  terrain.add(new THREE.AmbientLight(0xffffff, 2.1));
-  const light = new THREE.DirectionalLight(0xfff6e3, 1.25);
-  light.position.set(-3, 2, 4);
-  terrain.add(light);
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const options = { signal: events.signal };
   let field: Awaited<ReturnType<typeof loadPortraitField>> | undefined;
   let loading = false,
-    terrainVisible = false,
     lost = false;
   let raf = 0,
-    terrainTop = 0,
     width = 0,
     height = 0;
   let phase = "",
@@ -79,7 +38,7 @@ export function mountArtwork(
       !lost &&
       !document.hidden &&
       !reduce.matches &&
-      (dialog.open || terrainVisible)
+      dialog.open
     )
       raf = requestAnimationFrame(render);
   }
@@ -131,35 +90,24 @@ export function mountArtwork(
   function render(now: number) {
     raf = 0;
     if (lost || document.hidden || reduce.matches) return;
-    const face = dialog.open;
-    if (face ? !field : !terrainVisible) return;
-    const host = face ? frame : relief;
-    const w = host.clientWidth,
-      h = host.clientHeight;
+    if (!dialog.open || !field) return;
+    const w = frame.clientWidth,
+      h = frame.clientHeight;
     if (!w || !h) return;
-    if (canvas.parentElement !== host || w !== width || h !== height) {
-      host.append(canvas);
+    if (canvas.parentElement !== frame || w !== width || h !== height) {
+      frame.append(canvas);
       width = w;
       height = h;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(w, h, false);
     }
-    if (face && field) {
-      const release =
-        phase === "exit" ? Math.min(1, (now - exitTime) / 650) : 0;
-      const moving = field.update(now / 1000, canvas.width, canvas.height, release);
-      renderer.setClearColor(0x000000, 0);
-      renderer.render(field.scene, camera);
-      frame.dataset.live = "true";
-      if (moving || (phase === "exit" && release < 1)) schedule();
-    } else {
-      renderer.setClearColor(0x000000, 0);
-      const offset = (terrainTop - scrollY) / innerHeight - 0.5;
-      ridges.forEach((ridge, i) => {
-        ridge.position.x = Math.max(-1, Math.min(1, offset)) * (i + 1) * 0.011;
-      });
-      renderer.render(terrain, camera);
-    }
+    const release =
+      phase === "exit" ? Math.min(1, (now - exitTime) / 650) : 0;
+    const moving = field.update(now / 1000, canvas.width, canvas.height, release);
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(field.scene, camera);
+    frame.dataset.live = "true";
+    if (moving || (phase === "exit" && release < 1)) schedule();
   }
   function onPointer(e: PointerEvent) {
     if (!field) void prepare();
@@ -170,18 +118,7 @@ export function mountArtwork(
   window.addEventListener("portfolio:intro", sync, options);
   reduce.addEventListener("change", sync, options);
   document.addEventListener("visibilitychange", sync, options);
-  function layout() {
-    terrainTop = relief.getBoundingClientRect().top + scrollY;
-    schedule();
-  }
-  window.addEventListener("portfolio:layout", layout, options);
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (terrainVisible && !dialog.open) schedule();
-    },
-    { ...options, passive: true },
-  );
+  window.addEventListener("portfolio:layout", schedule, options);
   canvas.addEventListener(
     "webglcontextlost",
     (e) => {
@@ -201,25 +138,14 @@ export function mountArtwork(
     },
     options,
   );
-  const watch = new IntersectionObserver(([entry]) => {
-    terrainVisible = entry.isIntersecting;
-    schedule();
-  });
-  watch.observe(relief);
-  const resize = new ResizeObserver(layout);
-  resize.observe(relief);
+  const resize = new ResizeObserver(schedule);
   resize.observe(frame);
   sync();
   return () => {
     events.abort();
-    watch.disconnect();
     resize.disconnect();
     cancelAnimationFrame(raf);
     field?.dispose();
-    ridges.forEach((ridge) => {
-      ridge.geometry.dispose();
-      (ridge.material as THREE.Material).dispose();
-    });
     renderer.dispose();
     canvas.remove();
     delete frame.dataset.live;

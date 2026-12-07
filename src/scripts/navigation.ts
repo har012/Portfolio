@@ -142,7 +142,7 @@ function loadArtwork() {
       disposeArtwork = module.mountArtwork(() => pointer);
     })
     .catch(() => {
-      /* The portrait print and paper relief are always available. */
+      /* The portrait print is always available. */
     });
 }
 const print = document.getElementById("portrait-frame")!;
@@ -159,13 +159,8 @@ print.addEventListener("pointerleave", () => {
 window.addEventListener("portfolio:intro", () => {
   if (!intro.open) pointer = null;
 });
-const terrainWatch = new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting) loadArtwork();
-});
-terrainWatch.observe(document.getElementById("relief")!);
 window.addEventListener("pagehide", (event) => {
   if (!event.persisted) {
-    terrainWatch.disconnect();
     disposeArtwork?.();
   }
 });
