@@ -13,9 +13,10 @@ import { source } from "../lib/content";
         )}
       </pattern>
     </defs>
-    <rect width="100%" height="100%" fill="url(#work-glyphs)" opacity=".24" />
+    <rect width="100%" height="100%" fill="url(#work-glyphs)" opacity=".34" />
   </svg>
   <canvas class="work-cells" hidden></canvas>
+  <canvas class="work-bursts"></canvas>
   <div class="pointer-light"><canvas width="250" height="250"></canvas></div>
   </div>
   <div class="inner">
@@ -44,7 +45,8 @@ import { source } from "../lib/content";
   .work-grid { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; font: 10px var(--mono); }
   .work-ascii, .work-cells:not([hidden]) { display: block; }
   .work-grid[data-ready] .work-ascii { display: none; }
-  .work-cells { width: 100%; height: 100%; opacity: .24; }
+  .work-cells { width: 100%; height: 100%; opacity: .34; }
+  .work-bursts { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .78; }
   .pointer-light { position: absolute; top: 0; left: 0; width: 250px; height: 250px; opacity: 0; transition: opacity .18s ease-out; will-change: transform; }
   .pointer-light::before { content: ""; position: absolute; inset: 0; transform: rotate(-32deg); background: radial-gradient(ellipse 18px 95px at 50% calc(50% - 40px), #ed424b40, transparent); }
   .pointer-light canvas { position: relative; width: 100%; height: 100%; opacity: .88; mask-image: radial-gradient(circle 125px, black, rgb(0 0 0 / .75) 40%, transparent); }
@@ -74,12 +76,24 @@ import { source } from "../lib/content";
   const light = grid.querySelector<HTMLElement>(".pointer-light")!;
   const spot = light.querySelector("canvas")!;
   const ink = cells.getContext("2d");
+  const flashes = grid.querySelector<HTMLCanvasElement>(".work-bursts")!.getContext("2d");
   const glow = spot.getContext("2d");
-  const symbols = "+:/.01=*#-|<>@";
+  const symbols = "0011ABCDEF23456789+:/.=*#-|<>@[]{}";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const cellWidth = 14, cellHeight = 16, diameter = 250;
   let width = 0, height = 0, scale = 1, timer = 0, frame = 0;
   let visible = false, lit = false, x = 0, y = 0;
+  const atlas = document.createElement("canvas");
+  const zones: { left: number; top: number; cols: number; rows: number; col: number; row: number; w: number; h: number; ticks: number }[] = [];
+
+  function addZones(left: number, top: number, right: number, bottom: number) {
+    for (let row = top; row < bottom; row += 12) {
+      for (let col = left; col < right; col += 24) {
+        zones.push({ left: col, top: row, cols: Math.min(24, right - col), rows: Math.min(12, bottom - row),
+          col, row, w: 0, h: 0, ticks: 0 });
+      }
+    }
+  }
 
   // Stamp the repeating seed once. Subsequent shuffles only touch individual cells.
   function sizeGlyphs() {
@@ -97,6 +111,27 @@ import { source } from "../lib/content";
     stamp.scale(scale, scale);
     stamp.font = "10px " + getComputedStyle(grid).fontFamily;
     stamp.fillStyle = "#ed424b";
+    atlas.width = symbols.length * cellWidth * scale;
+    atlas.height = cellHeight * scale;
+    const glyphs = atlas.getContext("2d")!;
+    glyphs.scale(scale, scale);
+    glyphs.font = stamp.font;
+    glyphs.fillStyle = stamp.fillStyle;
+    Array.from(symbols).forEach((glyph, i) => glyphs.fillText(glyph, i * cellWidth + 2, 12));
+    if (flashes) { flashes.canvas.width = w; flashes.canvas.height = h; }
+    zones.length = 0;
+    const cols = Math.ceil(w / cellWidth), rows = Math.ceil(h / cellHeight);
+    const bounds = grid.getBoundingClientRect(), consoleBox = section.querySelector(".gcs")?.getBoundingClientRect();
+    if (consoleBox) {
+      const left = Math.ceil((consoleBox.left - bounds.left) / cellWidth);
+      const right = Math.floor((consoleBox.right - bounds.left) / cellWidth);
+      const top = Math.ceil((consoleBox.top - bounds.top) / cellHeight);
+      const bottom = Math.floor((consoleBox.bottom - bounds.top) / cellHeight);
+      addZones(0, 0, cols, top);
+      addZones(0, top, left, bottom);
+      addZones(right, top, cols, bottom);
+      addZones(0, bottom, cols, rows);
+    } else addZones(0, 0, cols, rows);
     seeds.forEach((row, r) => Array.from(row).forEach((glyph, c) =>
       stamp.fillText(glyph, c * cellWidth + 2, r * cellHeight + 12)));
     ink.fillStyle = ink.createPattern(tile, "repeat")!;
@@ -111,26 +146,41 @@ import { source } from "../lib/content";
   const randomInt = (limit: number) => Math.floor(Math.random() * limit);
   function shufflePatch() {
     if (!ink || !width || !height) return;
-    const shape = randomInt(3);
-    const columns = Math.ceil(width / cellWidth), rows = Math.ceil(height / cellHeight);
-    const w = Math.min(columns, shape === 0 ? 6 + randomInt(12) : shape === 1 ? 1 : 3 + randomInt(5));
-    const h = Math.min(rows, shape === 0 ? 1 : shape === 1 ? 4 + randomInt(7) : 2 + randomInt(3));
-    const left = randomInt(columns - w + 1) * cellWidth;
-    const top = randomInt(rows - h + 1) * cellHeight;
-    ink.clearRect(left, top, w * cellWidth, h * cellHeight);
-    for (let r = 0; r < h; r++) {
-      for (let c = 0; c < w; c++) {
-        ink.fillText(symbols[randomInt(symbols.length)], left + c * cellWidth + 2, top + r * cellHeight + 12);
+    const viewportTop = -grid.getBoundingClientRect().top;
+    for (const burst of zones) {
+      if ((burst.top + burst.rows) * cellHeight <= viewportTop || burst.top * cellHeight >= viewportTop + innerHeight) continue;
+      flashes?.clearRect(burst.col * cellWidth, burst.row * cellHeight, burst.w * cellWidth, burst.h * cellHeight);
+      if (!burst.ticks) {
+        const shape = randomInt(3);
+        burst.w = Math.min(burst.cols, shape === 0 ? 6 + randomInt(12) : shape === 1 ? 1 : 3 + randomInt(5));
+        burst.h = Math.min(burst.rows, shape === 0 ? 1 : shape === 1 ? 4 + randomInt(7) : 2 + randomInt(3));
+        burst.col = burst.left + randomInt(burst.cols - burst.w + 1);
+        burst.row = burst.top + randomInt(burst.rows - burst.h + 1);
+        burst.ticks = 2 + randomInt(4);
+      } else if (burst.w === 1 && burst.row + burst.h < burst.top + burst.rows) {
+        burst.row++;
       }
+      const left = burst.col * cellWidth, top = burst.row * cellHeight;
+      ink.clearRect(left, top, burst.w * cellWidth, burst.h * cellHeight);
+      for (let r = 0; r < burst.h; r++) {
+        for (let c = 0; c < burst.w; c++) {
+          ink.drawImage(atlas, randomInt(symbols.length) * cellWidth * scale, 0, cellWidth * scale, cellHeight * scale,
+            left + c * cellWidth, top + r * cellHeight, cellWidth, cellHeight);
+        }
+      }
+      flashes?.drawImage(cells, left * scale, top * scale, burst.w * cellWidth * scale, burst.h * cellHeight * scale,
+        left, top, burst.w * cellWidth, burst.h * cellHeight);
+      burst.ticks--;
     }
     schedule();
-    timer = window.setTimeout(shufflePatch, 160 + randomInt(220));
+    timer = window.setTimeout(shufflePatch, 50 + randomInt(21));
   }
   function syncShuffle() {
     window.clearTimeout(timer);
     if (!visible || document.hidden) { clearLight(); return; }
     sizeGlyphs();
     if (!reduced.matches) shufflePatch();
+    else flashes?.clearRect(0, 0, width, height);
   }
   new ResizeObserver(sizeGlyphs).observe(grid);
   new IntersectionObserver(([entry]) => {
