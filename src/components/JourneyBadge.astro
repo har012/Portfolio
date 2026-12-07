@@ -1,0 +1,146 @@
+---
+import { Image } from "astro:assets";
+
+interface Props {
+  front: ImageMetadata;
+  back?: ImageMetadata;
+  place: string;
+}
+const { front, back, place } = Astro.props;
+const Control = back ? "button" : "div";
+---
+
+<div class:list={["badge-rig", { "roorkee-card": place === "IIT Roorkee" }]}>
+  <svg class="cord" aria-hidden="true"><path /><path /></svg>
+  <div class="swing">
+    <Control class="badge" type={back ? "button" : undefined}
+      aria-label={back ? "Flip " + place + " ID card" : undefined} aria-pressed={back ? "false" : undefined}>
+      <span class="faces">
+        <Image src={front} width={800} format="webp" alt={place + " ID card front"} draggable="false" />
+        {back && <Image class="back" src={back} width={800} format="webp" alt={place + " ID card back"} draggable="false" />}
+      </span>
+      {back && <span class="flip-hint">tap to flip <span aria-hidden="true">↻</span></span>}
+    </Control>
+  </div>
+</div>
+
+<style>
+  .badge-rig { position: relative; perspective: 850px; margin-inline: 5%; }
+  .roorkee-card { margin-inline: -10%; }
+  .cord {
+    position: absolute; bottom: 100%; width: 100%; height: 38px;
+    overflow: visible; pointer-events: none; fill: none; stroke-width: clamp(3px, .45vw, 8px);
+  }
+  :global([data-flight]) .cord { height: clamp(60px, 17svh, 160px); }
+  .cord path:first-child { stroke: #a03440; }
+  .cord path:last-child { stroke: #701d2a; }
+  .swing { position: relative; transform-origin: 50% 0; }
+  .swing::before {
+    content: ""; position: absolute; z-index: 1; left: 50%; top: -9px; transform: translateX(-50%);
+    width: 10px; height: 12px; pointer-events: none; border: 1px solid #888183; border-radius: 4px;
+    background: linear-gradient(115deg, #312e2f, #b7afab 42%, #302c2d 70%);
+  }
+  .badge {
+    display: block; width: 100%; padding: 4px; position: relative; border: 1px solid #514b4c;
+    border-radius: 9px; background: #242022; color: #f2efe7; cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none; perspective: 850px;
+    box-shadow: inset 0 1px 0 #ffffff25, 0 12px 26px #0003;
+  }
+  .badge:active { cursor: grabbing; }
+  .faces { position: relative; display: block; transform-style: preserve-3d; transition: transform .5s var(--ease); }
+  .faces img { width: 100%; height: auto; display: block; border-radius: 5px; backface-visibility: hidden; pointer-events: none; }
+  .faces .back { position: absolute; inset: 0; height: 100%; object-fit: contain; transform: rotateY(180deg); }
+  [aria-pressed="true"] .faces { transform: rotateY(180deg); }
+  .flip-hint { display: block; padding: 5px 4px 2px; text-align: right; font: 10px/1.2 var(--mono); }
+  @media (prefers-reduced-motion: reduce) { .faces { transition: none; } }
+</style>
+
+<script>
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const rig of document.querySelectorAll<HTMLElement>(".badge-rig")) {
+    const pass = rig.closest<HTMLElement>(".pass")!;
+    const scene = rig.closest<HTMLElement>(".scene")!;
+    const swing = rig.querySelector<HTMLElement>(".swing")!;
+    const badge = rig.querySelector<HTMLElement>(".badge")!;
+    const cord = rig.querySelector<SVGSVGElement>(".cord")!;
+    const strands = [...cord.querySelectorAll("path")];
+    let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0;
+    let pointer: number | null = null, startX = 0, startY = 0, grabX = 0, grabY = 0;
+    let dragged = false, frame = 0, previous = 0;
+
+    function paint() {
+      const w = cord.clientWidth, h = cord.clientHeight;
+      const endX = w / 2 + x, endY = h + y;
+      const tilt = -Math.atan2(x, Math.max(20, endY)) * 34;
+      swing.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+      strands.forEach((strand, i) => {
+        const anchor = w * (i ? .65 : .35);
+        // Give each leg some slack as the clip rises and straighten it under tension.
+        const slack = Math.max(0, -y) * (i ? .38 : -.38);
+        const bend = (anchor + endX) / 2 + slack - vx * .016;
+        strand.setAttribute("d", `M ${anchor} 0 Q ${bend} ${endY * .65} ${endX} ${endY}`);
+      });
+    }
+    function step(now: number) {
+      const dt = Math.min((now - previous) / 1000, 1 / 30);
+      previous = now;
+      const stiffness = pointer === null ? 105 : 410;
+      const damping = Math.exp(-(pointer === null ? 7 : 24) * dt);
+      vx = (vx + (targetX - x) * stiffness * dt) * damping;
+      vy = (vy + (targetY - y) * stiffness * dt) * damping;
+      x += vx * dt;
+      y += vy * dt;
+      if (Math.hypot(targetX - x, targetY - y) < .08 && Math.hypot(vx, vy) < .5) {
+        x = targetX; y = targetY; vx = vy = frame = 0;
+      } else frame = requestAnimationFrame(step);
+      paint();
+    }
+    function move(tx: number, ty: number) {
+      targetX = tx; targetY = ty;
+      if (reducedMotion.matches) {
+        cancelAnimationFrame(frame);
+        frame = vx = vy = 0; x = tx; y = ty;
+        paint();
+      } else if (!frame) {
+        previous = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    }
+    new ResizeObserver(paint).observe(cord);
+    scene.addEventListener("pointermove", e => {
+      if (pointer !== null || pass.inert || reducedMotion.matches || e.pointerType !== "mouse" || e.buttons) return;
+      const box = rig.getBoundingClientRect();
+      const dx = e.clientX - box.left - box.width / 2, dy = e.clientY - box.top - box.height / 2;
+      move(-12 * Math.tanh(dx / 180), -6 * Math.tanh(dy / 140));
+    });
+    scene.addEventListener("pointerleave", () => { if (pointer === null) move(0, 0); });
+    badge.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0 || pointer !== null) return;
+      pointer = e.pointerId;
+      startX = e.clientX; startY = e.clientY; grabX = x; grabY = y;
+      dragged = false;
+      badge.setPointerCapture(pointer);
+      move(x, y);
+    });
+    badge.addEventListener("pointermove", e => {
+      if (e.pointerId !== pointer) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 5) dragged = true;
+      if (!dragged) return;
+      const reach = Math.min(innerWidth * .24, 210);
+      move(reach * Math.tanh((grabX + dx) / reach), reach * .65 * Math.tanh((grabY + dy) / (reach * .65)));
+    });
+    function release(e: PointerEvent) {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      if (badge.hasPointerCapture(e.pointerId)) badge.releasePointerCapture(e.pointerId);
+      move(0, 0);
+    }
+    badge.addEventListener("pointerup", release);
+    badge.addEventListener("pointercancel", release);
+    badge.addEventListener("lostpointercapture", release);
+    if (badge instanceof HTMLButtonElement) badge.addEventListener("click", e => {
+      if (!e.detail || !dragged) badge.setAttribute("aria-pressed", String(badge.getAttribute("aria-pressed") !== "true"));
+    });
+  }
+</script>

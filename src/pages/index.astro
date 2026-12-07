@@ -4,7 +4,7 @@ import Header from "../components/Header.astro";
 import PortraitIntro from "../components/PortraitIntro.astro";
 import Hero from "../components/Hero.astro";
 import Walker from "../components/Walker.astro";
-import Terrain from "../components/Terrain.astro";
+import BackgroundJourney from "../components/BackgroundJourney.astro";
 import Flight from "../components/Flight";
 import Sentinel from "../components/Sentinel";
 import SmallExhibit from "../components/SmallExhibit";
@@ -27,31 +27,7 @@ const shots = [
   home
   ><PortraitIntro /><Header /><main id="main">
     <Hero />
-    <section id="background" class="chapter wider">
-      <div class="inner">
-        <noscript><div class="eyebrow"><i>02 / 06</i> &nbsp; Background</div></noscript><h2>
-          A wider view
-        </h2><div class="bio-grid">
-          <p>{profile.bio}</p><ol class="timeline">
-            {
-              profile.timeline.map(([date, place, role]) => (
-                <li>
-                  <>
-                    <span class="mono">{date}</span>
-                    <div>
-                      <>
-                        <strong>{place}</strong>
-                        <small>{role}</small>
-                      </>
-                    </div>
-                  </>
-                </li>
-              ))
-            }
-          </ol>
-        </div><Terrain />
-      </div>
-    </section>
+    <BackgroundJourney />
     <section id="flight" class="chapter">
       <div class="inner">
         <noscript><div class="eyebrow"><i>03 / 06</i> &nbsp; Professional work</div></noscript><h2>
@@ -229,38 +205,12 @@ const shots = [
   import "../scripts/navigation";
 </script>
 <style>
-  .wider {
-    padding-bottom: 0;
-    overflow: hidden;
-  }
-  .bio-grid,
   .spread,
   .entry-content {
     display: grid;
     grid-template-columns: 1.16fr 0.84fr;
     gap: clamp(32px, 7vw, 125px);
     align-items: start;
-  }
-  .bio-grid > p {
-    font-size: clamp(21px, 2.1vw, 34px);
-    line-height: 1.45;
-  }
-  .timeline {
-    list-style: none;
-    padding: 0;
-  }
-  .timeline li {
-    display: grid;
-    grid-template-columns: 125px 1fr;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid #c3c3b8;
-  }
-  .timeline small {
-    display: block;
-    margin-top: 4px;
-    line-height: 1.4;
-    color: var(--graphite);
   }
   .prose h3 {
     margin: 12px 0 18px;
@@ -389,7 +339,6 @@ const shots = [
     font-size: 14px;
   }
   @media (max-width: 760px) {
-    .bio-grid,
     .spread,
     .entry-content {
       grid-template-columns: 1fr;
@@ -400,9 +349,6 @@ const shots = [
     }
     .frames {
       grid-template-columns: 1fr;
-    }
-    .timeline li {
-      grid-template-columns: 105px 1fr;
     }
     .twig {
       opacity: 0.65;
