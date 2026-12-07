@@ -4,6 +4,32 @@ import { source } from "../lib/content";
 ---
 
 <section id="flight" class="chapter work" aria-labelledby="work-title">
+  <div class="work-grid" aria-hidden="true">
+  <svg class="work-ascii" width="100%" height="100%" focusable="false">
+    <defs>
+      <pattern id="work-glyphs" width="224" height="96" patternUnits="userSpaceOnUse">
+        {["+:/.01=*#:-.+|/0", "0#=-:|/1.*:+-/=.", "|.*10/:+-=#.0:*=", ":1-+.=#0/|*:1.-+", ".*/:0-+#1|=.:-0/", "=-|#1:.*+/0=:.+1"].map((row, i) =>
+          <text x="2 16 30 44 58 72 86 100 114 128 142 156 170 184 198 212" y={12 + i * 16} fill="#ed424b">{row}</text>
+        )}
+      </pattern>
+      <radialGradient id="work-falloff">
+        <stop stop-color="white" /><stop offset=".4" stop-color="white" stop-opacity=".65" />
+        <stop offset="1" stop-color="white" stop-opacity="0" />
+      </radialGradient>
+      <mask id="work-spot" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <circle data-light-position r="125" fill="url(#work-falloff)" />
+      </mask>
+      <radialGradient id="work-beam">
+        <stop stop-color="#ed424b" stop-opacity=".2" /><stop offset="1" stop-color="#ed424b" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#work-glyphs)" opacity=".24" />
+    <g class="pointer-light">
+      <g data-light-position><ellipse cy="-40" rx="18" ry="95" transform="rotate(-32)" fill="url(#work-beam)" /></g>
+      <rect width="100%" height="100%" fill="url(#work-glyphs)" mask="url(#work-spot)" opacity=".56" />
+    </g>
+  </svg>
+  </div>
   <div class="inner">
     <header class="work-head">
       <div>
@@ -26,7 +52,12 @@ import { source } from "../lib/content";
 </section>
 
 <style>
-  .work { padding-block: clamp(78px, 7vw, 118px); }
+  .work { position: relative; isolation: isolate; padding-block: clamp(78px, 7vw, 118px); }
+  .work-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; font: 10px var(--mono); }
+  .work-ascii { display: block; }
+  .pointer-light { opacity: 0; transition: opacity .18s ease-out; }
+  .work-ascii[data-lit] .pointer-light { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .pointer-light { transition: none; } }
   .work-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 30px; }
   .work-head h2 { font-size: clamp(45px, 5.8vw, 100px); margin: 10px 0 8px; line-height: .99; }
   .work-head em { color: var(--graphite); font-weight: 400; }
@@ -42,3 +73,35 @@ import { source } from "../lib/content";
     .work-notes { grid-template-columns: 1fr; }
   }
 </style>
+
+<script>
+  const section = document.querySelector<HTMLElement>("#flight")!;
+  const grid = section.querySelector<SVGSVGElement>(".work-ascii")!;
+  const lights = grid.querySelectorAll<SVGElement>("[data-light-position]");
+  let x = 0, y = 0, frame = 0;
+
+  function positionLight() {
+    frame = 0;
+    const bounds = grid.getBoundingClientRect();
+    const transform = `translate(${x - bounds.left} ${y - bounds.top})`;
+    lights.forEach(light => light.setAttribute("transform", transform));
+  }
+  function schedule() {
+    if (grid.hasAttribute("data-lit") && !frame) frame = requestAnimationFrame(positionLight);
+  }
+  function track(event: PointerEvent) {
+    x = event.clientX;
+    y = event.clientY;
+    grid.toggleAttribute("data-lit", true);
+    schedule();
+  }
+  function clearLight() { grid.removeAttribute("data-lit"); }
+
+  section.addEventListener("pointermove", track, { passive: true });
+  section.addEventListener("pointerdown", track, { passive: true });
+  section.addEventListener("pointerleave", clearLight);
+  section.addEventListener("pointercancel", clearLight);
+  section.addEventListener("pointerup", event => { if (event.pointerType === "touch") clearLight(); });
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+</script>
