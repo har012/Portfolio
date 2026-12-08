@@ -42,6 +42,10 @@
 
     const portraitFrame = dialog.querySelector<HTMLElement>("#portrait-frame")!;
     const columns = 152;
+    const gatherCanvas = document.createElement("canvas");
+    const gatherContext = gatherCanvas.getContext("2d")!;
+    let gatherImage: ImageData;
+    let gatherPixels: Uint32Array;
     type Dot = { x: number; y: number; offsetX: number; offsetY: number };
     const tones = Array.from({ length: 32 }, () => [] as Dot[]);
     let sampled = false;
@@ -52,7 +56,7 @@
         const sampler = document.createElement("canvas");
         sampler.width = columns;
         sampler.height = Math.round(columns * poster.naturalHeight / poster.naturalWidth);
-        const sample = sampler.getContext("2d")!;
+        const sample = sampler.getContext("2d", { willReadFrequently: true })!;
         sample.drawImage(poster, 0, 0, columns, sampler.height);
         const { data } = sample.getImageData(0, 0, columns, sampler.height);
         for (let i = 0; i < data.length; i += 4) {
@@ -70,27 +74,46 @@
         }
         sampled = true;
       }
+      // Draw the scattered dots into one bounded bitmap, then composite it once.
+      const resolution = Math.min(1, 800 / Math.max(width, height));
+      const w = Math.round(width * resolution), h = Math.round(height * resolution);
+      if (!gatherImage || gatherCanvas.width !== w || gatherCanvas.height !== h) {
+        gatherCanvas.width = w;
+        gatherCanvas.height = h;
+        gatherImage = gatherContext.createImageData(w, h);
+        gatherPixels = new Uint32Array(gatherImage.data.buffer);
+      }
+      gatherPixels.fill(0);
       const rect = portraitFrame.getBoundingClientRect();
       const p = progress ** 1.7;
       const spread = 1 - p * p * (3 - 2 * p);
       const turnX = spread * Math.cos(spread * .85);
       const turnY = spread * Math.sin(spread * .85);
-      const size = Math.max(1, rect.width / columns * (.93 - .46 * spread));
-      ctx!.globalAlpha = opacity * Math.min(1, progress * 9);
+      const size = Math.max(1, Math.round(rect.width * resolution / columns * (.93 - .46 * spread)));
+      const originX = rect.left * resolution - size / 2, originY = rect.top * resolution - size / 2;
+      const faceWidth = rect.width * resolution, faceHeight = rect.height * resolution;
       for (const [shade, dots] of tones.entries()) {
         const light = Math.round(255 * shade / 31);
-        ctx!.fillStyle = `rgb(${light},${light},${light})`;
+        const pixel = 0xff000000 + light * 0x010101;
         for (const dot of dots) {
-          const dx = (dot.offsetX * turnX - dot.offsetY * turnY) * width;
-          const dy = (dot.offsetX * turnY + dot.offsetY * turnX) * height;
-          ctx!.fillRect(rect.left + dot.x * rect.width + dx - size / 2,
-            rect.top + dot.y * rect.height + dy - size / 2, size, size);
+          const x = Math.round(originX + dot.x * faceWidth + (dot.offsetX * turnX - dot.offsetY * turnY) * w);
+          const y = Math.round(originY + dot.y * faceHeight + (dot.offsetX * turnY + dot.offsetY * turnX) * h);
+          if (x < 0 || y < 0 || x + size > w || y + size > h) continue;
+          for (let row = y; row < y + size; row++) {
+            const start = row * w + x;
+            for (let col = 0; col < size; col++) gatherPixels[start + col] = pixel;
+          }
         }
       }
+      gatherContext.putImageData(gatherImage, 0, 0);
+      ctx!.globalAlpha = opacity * Math.min(1, progress * 9);
+      ctx!.drawImage(gatherCanvas, 0, 0, width, height);
       ctx!.globalAlpha = 1;
     }
 
     function paint() {
+      const stage = reduced.matches ? "settled" : dialog!.dataset.opening;
+      if (stage === "frame") return;
       const w = dialog!.clientWidth, h = dialog!.clientHeight;
       if (!w || !h) return;
       if (width !== w || height !== h) {
@@ -105,11 +128,9 @@
         pixels = liquid.createImageData(surface.width, surface.height);
       }
 
-      const stage = reduced.matches ? "settled" : dialog!.dataset.opening;
-      if (stage === "frame" || stage === "gather" || stage === "characters") {
+      if (stage === "gather" || stage === "characters") {
         ctx!.fillStyle = "#000";
         ctx!.fillRect(0, 0, w, h);
-        if (stage === "frame") return;
         if (stage === "gather") {
           drawGather(openingProgress, 1);
           return;
@@ -184,6 +205,7 @@
 </script>
 
 <style>
+  :global([data-opening="frame"]) .intro-foreground { visibility: hidden; }
   .intro-foreground {
     position: absolute;
     inset: 0;

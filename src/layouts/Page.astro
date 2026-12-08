@@ -100,13 +100,17 @@ const social = await getImage({ src: portrait, width: 720, format: "png" });
   ><body
     ><a tabindex="0" class="skip" href="#main">Skip to content</a><slot
     /><script>
-      import LocomotiveScroll from "locomotive-scroll";
+      import type LocomotiveScroll from "locomotive-scroll";
 
       const smoothWheel = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
       let scroll: LocomotiveScroll | undefined;
 
-      function syncScroll() {
-        if (smoothWheel.matches && !document.querySelector("#portrait-intro[open]")) {
+      const needsSmoothScroll = () => smoothWheel.matches && !document.querySelector("#portrait-intro[open]");
+      async function syncScroll() {
+        if (needsSmoothScroll()) {
+          if (scroll) return;
+          const { default: LocomotiveScroll } = await import("locomotive-scroll");
+          if (!needsSmoothScroll() || scroll) return;
           scroll ??= new LocomotiveScroll({
             autoStart: false,
             lenisOptions: { lerp: 0.14, allowNestedScroll: true },

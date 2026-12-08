@@ -1,5 +1,6 @@
 ---
 import ProjectVisual from "./ProjectVisual.astro";
+import TechStack from "./TechStack.astro";
 import archive from "../data/archive.json";
 import profile from "../data/profile.json";
 import { projects, source } from "../lib/content";
@@ -44,6 +45,7 @@ const cards = [
     <button type="button" data-next aria-label="Next project">→</button>
     <button type="button" data-play aria-label="Pause rotation">Ⅱ</button>
   </div>
+  <TechStack />
   <a id="project-preview" class="preview" hidden target="_blank" rel="noopener noreferrer">
     <div class="preview-image"></div><span class="preview-caption"></span>
   </a>
@@ -77,7 +79,7 @@ const cards = [
   .gallery[data-carousel] .stage { margin-inline: calc(-1 * var(--gutter)); position: relative; overflow: clip; height: clamp(310px,48vh,470px); perspective: clamp(760px,95vw,1750px); perspective-origin: 50% 39%; touch-action: pan-y pinch-zoom; user-select: none; }
   .gallery[data-carousel] .stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--berry) 10%,transparent),transparent 64%); }
   .gallery[data-carousel] .ring { position: absolute; top: 52%; left: 50%; width: 0; height: 0; padding: 0; display: block; transform-style: preserve-3d; }
-  .gallery[data-carousel] .project-card { width: clamp(295px,40vw,610px); height: clamp(218px,19vw,284px); position: absolute; top: 0; left: 0; backface-visibility: hidden; transform: translate(-50%,-50%) rotateY(var(--angle)) translateZ(var(--radius)); }
+  .gallery[data-carousel] .project-card { width: clamp(380px,40vw,610px); height: clamp(258px,19vw,284px); position: absolute; top: 0; left: 0; backface-visibility: hidden; transform: translate(-50%,-50%) rotateY(var(--angle)) translateZ(var(--radius)); }
   .controls:not([hidden]) { border-top: 1px solid var(--line); padding-top: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
   .controls button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; min-width: 40px; height: 40px; padding-inline: 10px; font: inherit; }
   .controls button:hover, .controls button:focus-visible { border-color: var(--berry); }
@@ -94,7 +96,7 @@ const cards = [
     .gallery-head { align-items: end; }
     .gallery[data-carousel] .stage { height: 310px; }
     .count { font-size: 10px; }
-    .gallery[data-carousel] .project-card { width: min(84vw,380px); grid-template-columns: 37% minmax(0,1fr); height: 248px; }
+    .gallery[data-carousel] .project-card { width: min(84vw,380px); grid-template-columns: 37% minmax(0,1fr); height: 275px; }
     .card-copy { gap: 7px; }
     .controls:not([hidden]) { gap: 4px; flex-wrap: wrap; }
     .controls button { min-width: 34px; }

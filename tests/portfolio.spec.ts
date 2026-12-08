@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
+import sharp from "sharp";
 
-test("stationary particle cells cover every pixel exactly once", async ({ page }) => {
+test("stationary particle cells cover every pixel exactly once", async ({ page, hasTouch }) => {
   test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "Requires WebGL 2");
   // At this size some cell edges run exactly through pixel centers.
   await page.setViewportSize({ width: 1400, height: 896 });
@@ -24,9 +25,11 @@ test("stationary particle cells cover every pixel exactly once", async ({ page }
   const portraitSample = { clip, style: ".intro-foreground { visibility: hidden }" };
   const print = await page.screenshot(portraitSample);
   // Start the renderer outside the sample so these cells stay at rest.
-  await page.mouse.move(box.x + 5, 780);
+  if (hasTouch) await page.touchscreen.tap(box.x + 5, 780);
+  else await page.mouse.move(box.x + 5, 780);
   await expect(frame).toHaveAttribute("data-live", "true");
-  expect((await page.screenshot(portraitSample)).equals(print)).toBe(true);
+  const live = await page.screenshot(portraitSample);
+  expect((await sharp(live).raw().toBuffer()).equals(await sharp(print).raw().toBuffer())).toBe(true);
 });
 
 test("portrait, reversible opening, direct flight replay and keyboard scrub", async ({
@@ -145,7 +148,7 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   expect(errors).toEqual([]);
 });
 
-test("public projects rotate, preview and link to their repositories", async ({ page, context }) => {
+test("public projects rotate, preview and link to their repositories", async ({ page, context, hasTouch }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#sentinel");
   await expect(page.locator("#chapter-number")).toHaveText("04");
@@ -159,14 +162,17 @@ test("public projects rotate, preview and link to their repositories", async ({ 
   await gallery.getByRole("button", { name: "Previous project" }).click();
   await expect(gallery.locator("output")).toHaveText("13 / 13");
   await expect(gallery.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0);
-  await cards.last().hover();
-  const preview = gallery.locator("#project-preview");
-  await expect(preview).toContainText("donation service exercise");
   const href = await cards.last().getAttribute("href");
-  await expect(preview).toHaveAttribute("href", href!);
   await context.route(href!, route => route.fulfill({ body: "Repository" }));
+  if (!hasTouch) {
+    await cards.last().hover();
+    const preview = gallery.locator("#project-preview");
+    await expect(preview).toContainText("donation service exercise");
+    await expect(preview).toHaveAttribute("href", href!);
+  }
   const opened = page.waitForEvent("popup");
-  await preview.click();
+  if (hasTouch) await cards.last().tap();
+  else await gallery.locator("#project-preview").click();
   await expect(await opened).toHaveURL(href!);
   await expect(page).toHaveURL(/#sentinel$/);
   await page.locator("#chapters-menu summary").click();
@@ -214,7 +220,10 @@ test("static and reduced-motion access, direct URLs, reflow", async ({
   await expect(page.locator("#flight output")).toHaveText(pos);
   await page.getByRole("button", { name: "Replay the flight" }).click();
   await expect(page.getByRole("slider")).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("#portrait-intro")).toBeHidden();
+  await expect(page.locator("#portrait-frame canvas")).toHaveCount(0);
+  await expect(page.locator("#flight .work-ascii")).toBeVisible();
+  await expect(page.locator("#flight .work-cells")).toBeHidden();
   await page.setViewportSize({ width: 320, height: 700 });
   // WebKit dispatches the resize before the next media-query layout pass.
   await expect
@@ -266,8 +275,11 @@ test("walker articulates, reverses and plants its feet", async ({ page }) => {
   const walker = page.locator("#walker");
   await expect(walker).toHaveAttribute("src", /idle.*\.png/);
   const poses = new Set<string>();
+  // Move two rail pixels per sample across different chapter heights and viewports.
+  const step = await walker.evaluate(el =>
+    2 * (document.documentElement.scrollHeight - innerHeight) / el.parentElement!.clientWidth);
   for (let i = 0; i < 14; i++) {
-    await page.evaluate(() => scrollBy(0, 50));
+    await page.evaluate(distance => scrollBy(0, distance), step);
     await page.waitForTimeout(50);
     const frame = await walker.getAttribute("src");
     if (frame?.includes("step-")) poses.add(frame);

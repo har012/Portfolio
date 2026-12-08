@@ -11,10 +11,12 @@ function prepareAudio() {
     return;
   }
 }
-const strings = prepareAudio();
+let strings: ReturnType<typeof prepareAudio>;
 
 function enableAudio(event: Event) {
-  if (event.isTrusted && strings && strings.audio.state !== "running")
+  if (!event.isTrusted) return;
+  strings ??= prepareAudio();
+  if (strings && strings.audio.state !== "running")
     void strings.audio.resume().catch(() => {});
 }
 window.addEventListener("pointerdown", enableAudio, { capture: true, passive: true });
@@ -43,7 +45,9 @@ function stringSample(context: AudioContext, frequency: number) {
 }
 
 export function pluckString(index: number) {
-  if (!strings || document.hidden) return;
+  if (document.hidden) return;
+  strings ??= prepareAudio();
+  if (!strings) return;
   const { audio, samples, output } = strings;
   function play() {
     const note = audio.createBufferSource();

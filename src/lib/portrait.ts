@@ -11,7 +11,7 @@ export const posterImages = () =>
     [320, 480, 560, 680, 820, 1024].map(async (width) => ({
       width,
       src: (
-        await getImage({ src: foreground, width, format: "avif", quality: 84 })
+        await getImage({ src: foreground, width, format: "avif", quality: 60 })
       ).src,
     })),
   );

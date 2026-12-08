@@ -97,7 +97,7 @@ import { source } from "../lib/content";
 
   // Stamp the repeating seed once. Subsequent shuffles only touch individual cells.
   function sizeGlyphs() {
-    if (!visible || !ink || !glow) return;
+    if (!visible || reduced.matches || !ink || !glow) return;
     const w = grid.clientWidth, h = grid.clientHeight;
     const ratio = Math.min(2, Math.ceil(devicePixelRatio));
     if (!w || !h || (width === w && height === h && ratio === scale)) return;
@@ -177,10 +177,19 @@ import { source } from "../lib/content";
   }
   function syncShuffle() {
     window.clearTimeout(timer);
+    if (reduced.matches) {
+      clearLight();
+      if (width) {
+        cells.hidden = true;
+        delete grid.dataset.ready;
+        cells.width = width = height = 0;
+        if (flashes) flashes.canvas.width = 0;
+      }
+      return;
+    }
     if (!visible || document.hidden) { clearLight(); return; }
     sizeGlyphs();
-    if (!reduced.matches) shufflePatch();
-    else flashes?.clearRect(0, 0, width, height);
+    shufflePatch();
   }
   new ResizeObserver(sizeGlyphs).observe(grid);
   new IntersectionObserver(([entry]) => {
@@ -204,6 +213,7 @@ import { source } from "../lib/content";
     if (lit && !frame) frame = requestAnimationFrame(positionLight);
   }
   function track(event: PointerEvent) {
+    if (reduced.matches) return;
     x = event.clientX; y = event.clientY;
     if (!lit) { lit = true; grid.dataset.lit = ""; }
     schedule();
