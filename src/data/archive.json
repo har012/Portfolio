@@ -1,28 +1,66 @@
 [
-  [
-    "Biomedical text summarization",
-    "Sequence-to-Sequence-Networks-for-Multi-Text-Document-Summarization-on-Medical-Dataset"
-  ],
-  [
-    "Chest X-ray classification",
-    "CNN-Based-Chest-X-Ray-Classification-for-COVID-19-and-Pneumonia-Detection"
-  ],
-  [
-    "Hand-gesture media control",
-    "Real-Time-Hand-Gesture-Recognition-and-Classification-Using-Machine-Learning-Techniques"
-  ],
-  [
-    "Maternal nutrition research",
-    "Systematic-Meta-Analysis-on-Impact-of-Maternal-Nutrition-on-Low-Birth-Weight-in-Developing-Countries"
-  ],
-  [
-    "Dimensionality reduction in oncology",
-    "Dimensionality-Reduction-in-Oncology"
-  ],
-  ["Vehicle insurance database", "DBMS-VEHICLE_INSURANCE"],
-  ["HackFest 2024 team project", "HackFest-2024-NMAMIT"],
-  [
-    "Object-oriented programming labs",
-    "Object-Oriented-Programming-LabAssignment"
-  ]
+  {
+    "id": "summarization",
+    "title": "Biomedical text summarization",
+    "repo": "Sequence-to-Sequence-Networks-for-Multi-Text-Document-Summarization-on-Medical-Dataset",
+    "category": "Natural language processing",
+    "description": "Compare BART, BERT, Pegasus and T5 on multi-document biomedical summaries.",
+    "caption": "Sequence-to-sequence model overview"
+  },
+  {
+    "id": "chest-xray",
+    "title": "Chest X-ray classification",
+    "repo": "CNN-Based-Chest-X-Ray-Classification-for-COVID-19-and-Pneumonia-Detection",
+    "category": "Computer vision",
+    "description": "Compare neural network architectures for classifying chest X-rays.",
+    "caption": "Network architecture from the training notebook"
+  },
+  {
+    "id": "gesture",
+    "title": "Hand-gesture media control",
+    "repo": "Real-Time-Hand-Gesture-Recognition-and-Classification-Using-Machine-Learning-Techniques",
+    "category": "Computer vision",
+    "description": "Use hand landmarks from a webcam to control volume, seek through a track or pause playback.",
+    "caption": "Hand gestures mapped to media controls"
+  },
+  {
+    "id": "nutrition",
+    "title": "Maternal nutrition research",
+    "repo": "Systematic-Meta-Analysis-on-Impact-of-Maternal-Nutrition-on-Low-Birth-Weight-in-Developing-Countries",
+    "category": "Meta-analysis",
+    "description": "Trace the evidence on maternal nutrition and low birth weight through a systematic review.",
+    "caption": "Study selection · PRISMA flow diagram"
+  },
+  {
+    "id": "oncology",
+    "title": "Dimensionality reduction in oncology",
+    "repo": "Dimensionality-Reduction-in-Oncology",
+    "category": "Data analysis",
+    "description": "Project cancer dataset features onto two principal components to explore how the groups separate.",
+    "caption": "Two-component projection from the PCA notebook"
+  },
+  {
+    "id": "insurance",
+    "title": "Vehicle insurance database",
+    "repo": "DBMS-VEHICLE_INSURANCE",
+    "category": "Database design",
+    "description": "Model vehicles, policies and claims in a relational insurance database and query their relationships.",
+    "caption": "Conceptual data model"
+  },
+  {
+    "id": "hackfest",
+    "title": "HackFest 2024 team project",
+    "repo": "HackFest-2024-NMAMIT",
+    "category": "Civic software",
+    "description": "Bharat Samvaad brings posts, complaints and feedback into a civic web portal built for HackFest 2024.",
+    "caption": "Bharat Samvaad · project artwork"
+  },
+  {
+    "id": "oop-labs",
+    "title": "Object-oriented programming labs",
+    "repo": "Object-Oriented-Programming-LabAssignment",
+    "category": "Python",
+    "description": "Explore classes and objects through Python lab assignments, including a blood donation service exercise.",
+    "caption": "Class structure · donation service exercise"
+  }
 ]

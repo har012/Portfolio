@@ -2,7 +2,7 @@ export const chapters = [
   ["portrait", "Introduction"],
   ["background", "A wider view"],
   ["flight", "AquaAirX Autonomous System"],
-  ["sentinel", "Looking again"],
+  ["sentinel", "Public projects"],
   ["spectra", "Three perspectives"],
   ["contact", "Contact"],
 ] as const;

@@ -145,11 +145,38 @@ test("portrait, reversible opening, direct flight replay and keyboard scrub", as
   expect(errors).toEqual([]);
 });
 
-test("delayed evidence, native project disclosure and the legal merge", async ({
-  page,
-}) => {
+test("public projects rotate, preview and link to their repositories", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#sentinel");
   await expect(page.locator("#chapter-number")).toHaveText("04");
+  const gallery = page.locator("#sentinel");
+  const cards = gallery.locator(".project-card");
+  await expect(cards).toHaveCount(13);
+  for (const card of await cards.all()) {
+    await expect(card).toHaveAttribute("href", /^https:\/\/github\.com\/har012\/[^/]+$/);
+    await expect(card).toHaveAttribute("target", "_blank");
+  }
+  await gallery.getByRole("button", { name: "Previous project" }).click();
+  await expect(gallery.locator("output")).toHaveText("13 / 13");
+  await expect(gallery.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0);
+  await cards.last().hover();
+  const preview = gallery.locator("#project-preview");
+  await expect(preview).toContainText("donation service exercise");
+  const href = await cards.last().getAttribute("href");
+  await expect(preview).toHaveAttribute("href", href!);
+  await context.route(href!, route => route.fulfill({ body: "Repository" }));
+  const opened = page.waitForEvent("popup");
+  await preview.click();
+  await expect(await opened).toHaveURL(href!);
+  await expect(page).toHaveURL(/#sentinel$/);
+  await page.locator("#chapters-menu summary").click();
+  await page.locator('#chapters-menu a[href="#contact"]').click();
+  await expect(page.locator("#chapter-number")).toHaveText("06");
+  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+});
+
+test("delayed evidence and the legal merge in the project case studies", async ({ page }) => {
+  await page.goto("/projects/ml-sentinel/");
   const chart = page.locator(".histogram"),
     before = await chart.innerHTML();
   const reveal = page.getByRole("button", { name: "Reveal outcomes" });
@@ -161,10 +188,8 @@ test("delayed evidence, native project disclosure and the legal merge", async ({
   await expect(page.locator(".outcome")).toHaveCount(0);
   await reveal.click();
   await expect(page.locator(".outcome")).toContainText("1 observed failures");
-  const entry = page.locator("#react-2048"),
-    summary = entry.locator("summary");
-  await summary.focus();
-  await page.keyboard.press("Enter");
+  await page.goto("/projects/react-2048/");
+  const entry = page.locator(".mini");
   await entry.getByRole("button", { name: "Slide left" }).click();
   await expect(entry.locator(".tiles")).toHaveAttribute(
     "aria-label",
@@ -175,15 +200,6 @@ test("delayed evidence, native project disclosure and the legal merge", async ({
     "aria-label",
     "2, 2, 2, 2",
   );
-  await summary.focus();
-  const y = await page.evaluate(() => scrollY);
-  await page.keyboard.press("Enter");
-  await expect(summary).toBeFocused();
-  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(10);
-  await page.locator("#chapters-menu summary").click();
-  await page.locator('#chapters-menu a[href="#contact"]').click();
-  await expect(page.locator("#chapter-number")).toHaveText("06");
-  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
 });
 
 test("static and reduced-motion access, direct URLs, reflow", async ({

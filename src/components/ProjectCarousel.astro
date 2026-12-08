@@ -1,0 +1,253 @@
+---
+import ProjectVisual from "./ProjectVisual.astro";
+import archive from "../data/archive.json";
+import profile from "../data/profile.json";
+import { projects, source } from "../lib/content";
+
+const featured: Record<string, [string, string]> = {
+  "ml-sentinel": ["Track sensor drift and model performance as new batches arrive from a simulated milling machine.", "Model health dashboard"],
+  "clinical-generator": ["Turn clinical documents into a traceable discharge draft, with outstanding results flagged for review.", "Illustrated discharge review workflow"],
+  "lumalink": ["Move files between Android phones using animated QR codes or a local Wi-Fi Direct connection.", "Illustrated optical transfer"],
+  "chess-star": ["Pair tournament players, follow their clocks and replay the game from its recorded moves.", "Winter Chess Championship artwork"],
+  "react-2048": ["Slide and merge numbered tiles on a four-by-four board in a React implementation of 2048.", "Illustrative game board"],
+};
+const cards = [
+  ...(await projects()).filter(p => source(p.id).url.startsWith(profile.github + "/")).map(p => ({
+    id: p.id, title: p.data.title, category: p.data.category,
+    description: featured[p.id]?.[0] ?? p.data.description, caption: featured[p.id]?.[1] ?? p.data.title,
+    href: source(p.id).url.split("/blob/")[0],
+  })),
+  ...archive.map(p => ({ ...p, href: profile.github + "/" + p.repo })),
+];
+---
+<section id="sentinel" class="chapter gallery" aria-labelledby="projects-title">
+  <div class="gallery-head">
+    <h2 id="projects-title">Public <em>projects</em></h2>
+    <span class="count">{cards.length} repositories</span>
+  </div>
+  <div class="stage" aria-label="Project carousel">
+    <div class="ring">
+      {cards.map((card, i) => <a class="project-card" id={card.id} href={card.href} target="_blank" rel="noopener noreferrer"
+        data-caption={card.caption} style={`--angle:${360 * i / cards.length}deg`} draggable="false">
+        <div class="thumbnail"><ProjectVisual id={card.id}/></div>
+        <div class="card-copy">
+          <small>{card.category}</small><h3>{card.title}</h3><p>{card.description}</p>
+          <span class="repo">GitHub ↗</span>
+        </div>
+      </a>)}
+    </div>
+  </div>
+  <div class="controls" hidden>
+    <button type="button" data-prev aria-label="Previous project">←</button>
+    <output aria-live="off">01 / {cards.length}</output>
+    <button type="button" data-next aria-label="Next project">→</button>
+    <button type="button" data-play aria-label="Pause rotation">Ⅱ</button>
+  </div>
+  <a id="project-preview" class="preview" hidden target="_blank" rel="noopener noreferrer">
+    <div class="preview-image"></div><span class="preview-caption"></span>
+  </a>
+</section>
+<style>
+  .gallery { position: relative; overflow: clip; padding-block: clamp(62px,8vh,100px); --ink: var(--home-text, var(--carbon)); --panel: var(--home-panel, #faf8f3); --line: var(--home-line, #bcb7b4); }
+  .gallery-head, .controls { max-width: 1540px; margin-inline: auto; display: flex; align-items: baseline; justify-content: space-between; }
+  .gallery-head { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+  .gallery h2 { margin: 0; }
+  .gallery h2 em { font-weight: normal; color: var(--graphite); }
+  .count, .controls, .card-copy small, .repo, .preview-caption { font: 12px/1.35 var(--mono); }
+  .count { color: var(--graphite); }
+  .ring { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 16px; padding-block: 20px; }
+  .project-card { display: grid; grid-template-columns: 43% minmax(0,1fr); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); overflow: hidden; }
+  .thumbnail { min-width: 0; overflow: hidden; }
+  #ml-sentinel { --preview-y: 0%; }
+  .card-copy { padding: clamp(12px,1.8vw,28px); display: flex; flex-direction: column; gap: 10px; }
+  .card-copy small { color: var(--berry); }
+  .gallery .card-copy h3 { margin: 0; font-size: clamp(23px,2.3vw,38px); }
+  .gallery .card-copy p { font-size: clamp(13px,1.05vw,16px); line-height: 1.45; color: var(--graphite); margin: 0; }
+  .repo { margin-top: auto; padding-top: 6px; }
+  .project-card:is(:hover,:focus-visible) { border-color: var(--berry); }
+  .gallery[data-carousel] .stage { margin-inline: calc(-1 * var(--gutter)); position: relative; overflow: clip; height: clamp(310px,48vh,470px); perspective: clamp(760px,95vw,1750px); perspective-origin: 50% 39%; touch-action: pan-y pinch-zoom; user-select: none; }
+  .gallery[data-carousel] .stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--berry) 10%,transparent),transparent 64%); }
+  .gallery[data-carousel] .ring { position: absolute; top: 52%; left: 50%; width: 0; height: 0; padding: 0; display: block; transform-style: preserve-3d; }
+  .gallery[data-carousel] .project-card { width: clamp(295px,40vw,610px); height: clamp(218px,19vw,284px); position: absolute; top: 0; left: 0; backface-visibility: hidden; transform: translate(-50%,-50%) rotateY(var(--angle)) translateZ(var(--radius)); }
+  .controls:not([hidden]) { border-top: 1px solid var(--line); padding-top: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .controls button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; min-width: 40px; height: 40px; padding-inline: 10px; font: inherit; }
+  .controls button:hover, .controls button:focus-visible { border-color: var(--berry); }
+  .controls output { min-width: 8ch; text-align: center; }
+  .preview { --preview-fit: contain; position: absolute; z-index: 3; width: min(435px,calc(100% - 24px)); background: var(--panel); border: 1px solid var(--berry); color: var(--ink); border-radius: 7px; overflow: hidden; text-decoration: none; box-shadow: 0 12px 40px #0005; }
+  .preview-image { height: clamp(150px,24vh,245px); }
+  .preview { top: 0; left: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .preview[data-follow] { transition: transform 180ms cubic-bezier(.2,.7,.25,1); }
+  }
+  .preview-caption { display: block; padding: 9px 12px; }
+  .controls[hidden], .preview[hidden] { display: none; }
+  @media (max-width: 620px) {
+    .gallery-head { align-items: end; }
+    .gallery[data-carousel] .stage { height: 310px; }
+    .count { font-size: 10px; }
+    .gallery[data-carousel] .project-card { width: min(84vw,380px); grid-template-columns: 37% minmax(0,1fr); height: 248px; }
+    .card-copy { gap: 7px; }
+    .controls:not([hidden]) { gap: 4px; flex-wrap: wrap; }
+    .controls button { min-width: 34px; }
+  }
+</style>
+<script>
+  const gallery = document.querySelector<HTMLElement>("#sentinel")!;
+  const stage = gallery.querySelector<HTMLElement>(".stage")!;
+  const ring = stage.querySelector<HTMLElement>(".ring")!;
+  const cards = Array.from(ring.querySelectorAll<HTMLAnchorElement>(".project-card"));
+  const controls = gallery.querySelector<HTMLElement>(".controls")!;
+  const counter = controls.querySelector("output")!;
+  const play = controls.querySelector<HTMLButtonElement>("[data-play]")!;
+  const preview = gallery.querySelector<HTMLAnchorElement>(".preview")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const step = 360 / cards.length;
+  let radius = 0, angle = 0, velocity = 0, destination: number | null = null;
+  let front = 0, frame = 0, lastTime = 0, visible = false, playing = !motion.matches;
+  let pressed: { id: number; startX: number; x: number; time: number } | null = null;
+  let dragged = false, ignoreClickUntil = 0, showing: HTMLAnchorElement | null = null, hideTimer = 0;
+
+  function paint() {
+    ring.style.transform = `rotateX(-7deg) translateZ(${-radius}px) rotateY(${-angle}deg)`;
+    front = ((Math.round(angle / step) % cards.length) + cards.length) % cards.length;
+    const label = String(front + 1).padStart(2, "0") + " / " + cards.length;
+    if (counter.textContent !== label) counter.textContent = label;
+  }
+  function tick(time: number) {
+    frame = 0;
+    const dt = lastTime ? Math.min(time - lastTime, 45) : 0;
+    lastTime = time;
+    if (destination !== null) {
+      angle += (destination - angle) * (1 - Math.exp(-dt / 92));
+      if (Math.abs(destination - angle) < .025) { angle = destination; destination = null; }
+    } else {
+      angle += ((playing ? step / 6500 : 0) + velocity) * dt;
+      velocity *= Math.exp(-dt / 440);
+      if (Math.abs(velocity) < .0005) velocity = 0;
+    }
+    paint();
+    schedule();
+  }
+  function schedule() {
+    const moving = destination !== null || (!showing && (playing || velocity !== 0));
+    if (visible && !document.hidden && !pressed && moving) {
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frame); frame = 0; lastTime = 0;
+    }
+  }
+  function closePreview() {
+    clearTimeout(hideTimer);
+    showing = null;
+    preview.hidden = true;
+    delete preview.dataset.follow;
+    schedule();
+  }
+  function openPreview(card: HTMLAnchorElement, pointer?: PointerEvent) {
+    clearTimeout(hideTimer);
+    if (pressed || dragged) return;
+    showing = card; velocity = 0; destination = null;
+    preview.href = card.href;
+    preview.setAttribute("aria-label", "Open " + card.querySelector("h3")!.textContent + " on GitHub in a new tab");
+    preview.querySelector(".preview-image")!.replaceChildren(card.querySelector(".visual")!.cloneNode(true));
+    preview.querySelector(".preview-caption")!.textContent = card.dataset.caption + " ↗";
+    preview.hidden = false;
+    positionPreview(card, pointer);
+    schedule();
+  }
+  function positionPreview(card: HTMLAnchorElement, pointer?: PointerEvent) {
+    const bounds = gallery.getBoundingClientRect(), anchor = card.getBoundingClientRect();
+    const center = pointer?.clientX ?? (anchor.left + anchor.width / 2);
+    const left = center - bounds.left - preview.offsetWidth / 2;
+    const above = anchor.top - preview.offsetHeight - 6;
+    const fitsAbove = above >= Math.max(58, bounds.top);
+    let top = fitsAbove ? above : anchor.bottom + 6;
+    if (pointer) {
+      preview.dataset.follow = "";
+      // Follow vertically while leaving space around the pointer for clicking and dragging.
+      top += .65 * (pointer.clientY - (fitsAbove ? anchor.top : anchor.bottom));
+    }
+    const x = Math.max(12, Math.min(bounds.width - preview.offsetWidth - 12, left));
+    const y = Math.max(0, Math.min(bounds.height - preview.offsetHeight, top - bounds.top));
+    preview.style.transform = `translate3d(${x}px,${y}px,0)`;
+  }
+  function turnTo(index: number, immediate = motion.matches) {
+    closePreview();
+    velocity = 0;
+    const target = index * step;
+    destination = target + Math.round((angle - target) / 360) * 360;
+    if (immediate) { angle = destination; destination = null; paint(); }
+    schedule();
+  }
+  function setPlaying(value: boolean) {
+    playing = value;
+    play.textContent = value ? "Ⅱ" : "▷";
+    play.setAttribute("aria-label", value ? "Pause rotation" : "Start rotation");
+    schedule();
+  }
+  function measure() {
+    radius = (cards[0].offsetWidth + Math.min(38, stage.clientWidth * .035)) / (2 * Math.tan(Math.PI / cards.length));
+    ring.style.setProperty("--radius", radius + "px");
+    paint();
+  }
+  gallery.dataset.carousel = "";
+  controls.hidden = false;
+  measure();
+  new ResizeObserver(() => { closePreview(); measure(); }).observe(stage);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(stage);
+  document.addEventListener("visibilitychange", schedule);
+  setPlaying(playing);
+  motion.addEventListener("change", () => { velocity = 0; setPlaying(!motion.matches); });
+  controls.querySelector("[data-prev]")!.addEventListener("click", () => turnTo(Math.round((destination ?? angle) / step) - 1));
+  controls.querySelector("[data-next]")!.addEventListener("click", () => turnTo(Math.round((destination ?? angle) / step) + 1));
+  play.addEventListener("click", () => { closePreview(); setPlaying(!playing); });
+  function deferClose() { hideTimer = window.setTimeout(closePreview, 180); }
+  for (const [i, card] of cards.entries()) {
+    card.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || pressed) return;
+      if (showing !== card) openPreview(card, event);
+      else { clearTimeout(hideTimer); positionPreview(card, event); }
+    });
+    card.addEventListener("pointerleave", deferClose);
+    card.addEventListener("focus", () => {
+      if (card.matches(":focus-visible") && !pressed) { turnTo(i, true); openPreview(card); }
+    });
+    card.addEventListener("blur", event => { if (event.relatedTarget !== preview) closePreview(); });
+  }
+  preview.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+  preview.addEventListener("pointerleave", deferClose);
+  gallery.addEventListener("keydown", event => {
+    if (event.key === "Escape") closePreview();
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const next = (front + (event.key === "ArrowLeft" ? -1 : 1) + cards.length) % cards.length;
+      cards[next].focus({ preventScroll: true });
+    }
+  });
+  stage.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pressed = { id: event.pointerId, startX: event.clientX, x: event.clientX, time: event.timeStamp };
+    dragged = false; velocity = 0; destination = null; schedule();
+  });
+  window.addEventListener("pointermove", event => {
+    if (!pressed || pressed.id !== event.pointerId) return;
+    if (!dragged && Math.abs(event.clientX - pressed.startX) < 6) return;
+    if (!dragged) { dragged = true; stage.setPointerCapture(event.pointerId); closePreview(); }
+    const delta = (pressed.x - event.clientX) * step / (cards[0].offsetWidth * .82);
+    const speed = delta / Math.max(8, event.timeStamp - pressed.time);
+    velocity = Math.max(-.24, Math.min(.24, velocity * .35 + speed * .65));
+    angle += delta; pressed.x = event.clientX; pressed.time = event.timeStamp;
+    paint();
+  }, { passive: true });
+  function release(event: PointerEvent) {
+    if (pressed?.id !== event.pointerId) return;
+    if (dragged) ignoreClickUntil = performance.now() + 150;
+    if (event.type === "pointercancel" || motion.matches || event.timeStamp - pressed.time > 100) velocity = 0;
+    pressed = null; dragged = false; schedule();
+  }
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  stage.addEventListener("click", event => {
+    if (event.detail && performance.now() < ignoreClickUntil) event.preventDefault();
+  }, true);
+</script>
