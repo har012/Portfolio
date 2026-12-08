@@ -21,6 +21,7 @@ const cards = [
 ];
 ---
 <section id="sentinel" class="chapter gallery" aria-labelledby="projects-title">
+  <div class="cursor-glow" aria-hidden="true"></div>
   <div class="gallery-head">
     <h2 id="projects-title">Public <em>projects</em></h2>
     <span class="count">{cards.length} repositories</span>
@@ -50,6 +51,14 @@ const cards = [
 <style>
   .gallery { position: relative; overflow: clip; padding-block: clamp(62px,8vh,100px); --ink: var(--home-text, var(--carbon)); --panel: var(--home-panel, #faf8f3); --line: var(--home-line, #bcb7b4); }
   .gallery-head, .controls { max-width: 1540px; margin-inline: auto; display: flex; align-items: baseline; justify-content: space-between; }
+  .gallery { isolation: isolate; }
+  .cursor-glow {
+    position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none;
+    width: clamp(460px, 58vw, 880px); aspect-ratio: 1; translate: -50% -50%;
+    background: radial-gradient(circle closest-side, #ed424b55, #ed424b29 48%, transparent);
+    opacity: 0; transition: opacity 180ms ease-out;
+  }
+  .cursor-glow[data-lit] { opacity: .4; }
   .gallery-head { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
   .gallery h2 { margin: 0; }
   .gallery h2 em { font-weight: normal; color: var(--graphite); }
@@ -93,6 +102,15 @@ const cards = [
 </style>
 <script>
   const gallery = document.querySelector<HTMLElement>("#sentinel")!;
+  const glow = gallery.querySelector<HTMLElement>(".cursor-glow")!;
+  gallery.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    const bounds = gallery.getBoundingClientRect();
+    glow.style.transform = `translate3d(${event.clientX - bounds.left}px,${event.clientY - bounds.top}px,0)`;
+    glow.dataset.lit = "";
+  }, { passive: true });
+  gallery.addEventListener("pointerleave", () => delete glow.dataset.lit);
+  gallery.addEventListener("pointercancel", () => delete glow.dataset.lit);
   const stage = gallery.querySelector<HTMLElement>(".stage")!;
   const ring = stage.querySelector<HTMLElement>(".ring")!;
   const cards = Array.from(ring.querySelectorAll<HTMLAnchorElement>(".project-card"));
