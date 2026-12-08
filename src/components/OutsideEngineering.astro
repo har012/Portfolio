@@ -1,0 +1,96 @@
+---
+const route = "M -15 328 C 28 341 45 260 95 258 S 170 289 190 245 C 204 211 128 192 142 156 S 223 119 262 158 S 354 216 383 170 C 410 128 339 106 360 84 S 439 58 505 13";
+---
+<section id="spectra" class="chapter outside" aria-labelledby="outside-title">
+  <div class="inner">
+    <h2 id="outside-title">Outside <em>engineering</em></h2>
+    <div class="spread">
+      <div class="campus">
+        <p class="location">IIT Roorkee · Saharanpur campus</p>
+        <dl>
+          <div><dt>General Secretary</dt><dd>Sports Affairs</dd></div>
+          <div><dt>Founder &amp; Club Head</dt><dd>Spectra Photography &amp; Videography Club</dd></div>
+        </dl>
+        <a class="instagram" href="https://www.instagram.com/iam_hrn_/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+      </div>
+      <svg class="map" viewBox="0 0 520 360" role="group" aria-label="Personal interests">
+        <defs>
+          <pattern id="outside-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r=".8" fill="var(--graphite)" opacity=".4"/>
+          </pattern>
+        </defs>
+        <rect width="520" height="360" fill="url(#outside-grid)" />
+        <g fill="none" class="contours" aria-hidden="true">
+          {Array.from({length: 12}, (_, i) => <g>
+            <path d="M-60 198 C86 148 29 46 132 28 S222 -11 240 -65" transform={`translate(${-i * 6} ${-i * 6})`}/>
+            <path d="M200 411 C328 323 419 362 430 258 S546 192 573 104" transform={`translate(${i * 6} ${i * 6})`}/>
+          </g>)}
+        </g>
+        <path class="route" d={route} aria-hidden="true"/>
+        <path class="pulse" d={route} pathLength="100" aria-hidden="true"/>
+        <g transform="translate(360 84)">
+          <circle class="pin" r="31" />
+          <g aria-hidden="true" transform="rotate(32)">
+            <circle class="icon" r="17"/>
+            <path d="M0 -21 6 3 0 0 -6 -3Z" fill="var(--berry)"/>
+            <path d="M0 21 -6 -3 0 0 6 3Z" fill="currentColor"/>
+          </g>
+          <text x="-43" y="7" text-anchor="end">Traveller</text>
+        </g>
+        <g transform="translate(262 158)">
+          <circle class="pin" r="31"/>
+          <g class="icon" aria-hidden="true">
+            <circle cx="-14" cy="7" r="6.5"/><circle cx="15" cy="7" r="6.5"/>
+            <path d="M-14 7 -6 -3 1 6H-14 M1 6 8 -5 15 7 M10 -2 6 -12H1 M-19 -7 -10 -6 -6 -3H3L6 -6"/>
+          </g>
+          <text x="41" y="-5">Bike rider</text>
+        </g>
+        <a class="youtube" href="https://www.youtube.com/@TheGamebaaz/streams" target="_blank" rel="noopener noreferrer" aria-label="TheGamebaaz gaming streams on YouTube (opens in a new tab)">
+          <g transform="translate(95 258)">
+            <rect x="-35" y="-35" width="242" height="72" fill="transparent"/>
+            <circle class="pin" r="31"/>
+            <g aria-hidden="true">
+              <rect x="-18" y="-12.5" width="36" height="25" rx="7" fill="#ff0033"/>
+              <path d="M-4 -6 6 0 -4 6Z" fill="white"/>
+            </g>
+            <text x="42" y="-1">YouTube ↗</text>
+            <text class="handle" x="43" y="18">@TheGamebaaz</text>
+          </g>
+        </a>
+      </svg>
+    </div>
+  </div>
+</section>
+<style>
+  .outside { --rule: var(--home-line, #bcb7b4); }
+  .outside h2 { margin: 0 0 clamp(28px, 4vw, 64px); }
+  h2 em { font-weight: 400; color: var(--graphite); }
+  .spread { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 100px); align-items: center; }
+  .campus { border-top: 1px solid var(--rule); padding-top: 17px; }
+  .campus .location, .instagram { font: 12px/1.5 var(--mono); }
+  .location { color: var(--graphite); margin: 0; }
+  dl { margin: 8px 0 18px; }
+  dl > div { border-bottom: 1px solid var(--rule); padding: clamp(16px,2vw,30px) 0; }
+  dt { font: clamp(30px,3.5vw,57px)/1.06 var(--serif); }
+  dd { margin: 8px 0 0; color: var(--graphite); }
+  .instagram { display: inline-block; padding: 6px 0; text-decoration: none; }
+  .instagram span { color: var(--berry); }
+  .map { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: var(--home-panel, #faf8f3); }
+  .contours { stroke: var(--graphite); opacity: .23; stroke-width: .8; }
+  .route, .pulse { fill: none; stroke: var(--berry); }
+  .route { opacity: .6; stroke-width: 1.4; }
+  .pulse { stroke-width: 3; stroke-dasharray: 1.5 98.5; stroke-linecap: round; }
+  .pin { fill: var(--home-panel, #faf8f3); stroke: var(--berry); }
+  .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .map text { font: 28px var(--serif); fill: currentColor; paint-order: stroke; stroke: var(--home-panel, #faf8f3); stroke-width: 4px; }
+  .map .handle { font: 14px var(--mono); fill: var(--graphite); }
+  .youtube { color: inherit; }
+  .youtube:is(:hover,:focus-visible) .pin { stroke-width: 3; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { animation: travel 13s linear infinite; }
+  }
+  @keyframes travel { to { stroke-dashoffset: -100; } }
+  @media (max-width: 760px) {
+    .spread { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
