@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import scrollPrompt from "../assets/scroll-ascii.png";
 import IntroForeground from "./IntroForeground.astro";
-import { introPortrait, posterImages, posterSet, posterSizes } from "../lib/portrait";
+import { introPortrait, mobilePosterSet, posterImages, posterSet, posterSizes } from "../lib/portrait";
 const candidates = await posterImages();
 const introName = "Harshith R N";
 ---
@@ -15,6 +15,7 @@ const introName = "Harshith R N";
     <div id="portrait-frame" class="print">
       <template id="intro-print">
         <picture>
+          <source media="(max-width: 600px)" type="image/avif" srcset={mobilePosterSet(candidates)} sizes={posterSizes} />
           <source
             type="image/avif"
             srcset={posterSet(candidates)}
@@ -207,8 +208,8 @@ const introName = "Harshith R N";
         return;
       if (lastTick !== null) elapsed += now - lastTick;
       lastTick = now;
-      if (dialog.dataset.opening === "frame" && !frame.querySelector("img").complete)
-        elapsed = Math.min(elapsed, frameEnd - 1);
+      if (elapsed >= frameEnd && !frame.querySelector("img").complete)
+        elapsed = frameEnd;
       if (dialog.dataset.opening !== "settled") stageOpening(elapsed);
       const next = Math.min(100, 1 + Math.floor((elapsed * 99) / duration));
       if (next !== percent) showPercent(next);
@@ -357,6 +358,8 @@ const introName = "Harshith R N";
       left: 50%;
       top: 50%;
       box-sizing: border-box;
+      width: 100%;
+      height: 100%;
       border: 1px solid #d14750;
       background: #c70f1f;
       border-radius: 25px;
@@ -364,10 +367,9 @@ const introName = "Harshith R N";
       animation: frame-arrival 1.4s cubic-bezier(.25,.75,.25,1) both;
     }
     @keyframes frame-arrival {
-      0%, 55% { width: 82%; height: 82%; }
-      0% { transform: translate(-50%, calc(-50vh - 100%)); }
-      55% { transform: translate(-50%, -50%); background: #720e1a; border-color: #7c242e; }
-      100% { width: 100%; height: 100%; transform: translate(-50%, -50%); background: black; border-color: transparent; }
+      0% { transform: translate(-50%, calc(-50vh - 100%)) scale(.82); }
+      55% { transform: translate(-50%, -50%) scale(.82); background: #720e1a; border-color: #7c242e; }
+      100% { transform: translate(-50%, -50%) scale(1); background: black; border-color: transparent; }
     }
     #intro-title, .print { transition: opacity .45s ease-out; }
     [data-opening="frame"] #intro-title,
@@ -375,7 +377,7 @@ const introName = "Harshith R N";
     [data-opening="gather"] .print { opacity: 0; }
     [data-opening="frame"] .print, [data-opening="gather"] .print { pointer-events: none; }
     [open] .intro-foot { animation: counter-arrival .75s ease-out both; }
-    @keyframes counter-arrival { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes counter-arrival { from { opacity: .65; } to { opacity: 1; } }
   }
   #intro-title {
     position: absolute;

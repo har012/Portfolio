@@ -2,7 +2,7 @@
 import "../styles/base.css";
 import profile from "../data/profile.json";
 import { getImage } from "astro:assets";
-import { portrait } from "../lib/portrait";
+import { mobilePosterSet, portrait, posterImages, posterSet, posterSizes } from "../lib/portrait";
 interface Props {
   title: string;
   description: string;
@@ -11,6 +11,7 @@ interface Props {
 const { title, description, home = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const social = await getImage({ src: portrait, width: 720, format: "png" });
+const portraits = home ? await posterImages() : [];
 ---
 
 <!doctype html>
@@ -20,6 +21,23 @@ const social = await getImage({ src: portrait, width: 720, format: "png" });
       name="viewport"
       content="width=device-width,initial-scale=1"
     />{
+      home && (
+        <script is:inline define:vars={{ mobile: mobilePosterSet(portraits), desktop: posterSet(portraits), sizes: posterSizes }}>
+          if ((!location.hash || location.hash === "#portrait") &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+              performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+            const link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.type = "image/avif";
+            link.imageSizes = sizes;
+            link.imageSrcset = matchMedia("(max-width: 600px)").matches ? mobile : desktop;
+            link.fetchPriority = "high";
+            document.head.append(link);
+          }
+        </script>
+      )
+    }{
       home && (
         <script is:inline>
           try {

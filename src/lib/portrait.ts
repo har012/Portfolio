@@ -17,3 +17,7 @@ export const posterImages = () =>
   );
 export const posterSet = (images: { width: number; src: string }[]) =>
   images.map((i) => i.src + " " + i.width + "w").join(", ");
+
+// Keep the fine dot texture while limiting downloads on high-density phones.
+export const mobilePosterSet = (images: { width: number; src: string }[]) =>
+  posterSet(images.filter(image => image.width <= 680));
