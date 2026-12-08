@@ -51,9 +51,9 @@ const poses = Object.entries(
     left: 0;
     right: 0;
     z-index: 13;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(40%, 570px) minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
     gap: 30px;
     padding: 0 var(--gutter) env(safe-area-inset-bottom);
     height: 82px;
@@ -77,8 +77,8 @@ const poses = Object.entries(
     align-items: center;
     gap: 6px;
   }
-  .counter {
-    min-width: 165px;
+  .counter, .scroll-note {
+    width: min(100%, 240px);
   }
   .counter > span:first-child {
     color: var(--walker-accent, var(--rose));
@@ -92,7 +92,6 @@ const poses = Object.entries(
   }
   .rail {
     position: relative;
-    width: min(40%, 570px);
     height: 24px;
     --progress: 0%;
     margin-top: 51px;
@@ -151,6 +150,8 @@ const poses = Object.entries(
     filter: brightness(0) saturate(100%);
   }
   .scroll-note {
+    justify-self: end;
+    justify-content: flex-end;
     font-size: 10px;
     letter-spacing: 0.04em;
   }
@@ -167,6 +168,7 @@ const poses = Object.entries(
   }
   @media (max-width: 650px) {
     .progress {
+      grid-template-columns: minmax(0, 1fr) 43%;
       height: 68px;
       gap: 16px;
     }
@@ -179,10 +181,6 @@ const poses = Object.entries(
     .rail {
       margin-top: 41px;
       margin-right: 7px;
-      width: 43%;
-    }
-    .counter {
-      min-width: 0;
     }
     .chapter-name {
       font-size: 12px;
