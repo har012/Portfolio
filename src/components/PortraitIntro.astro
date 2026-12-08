@@ -184,7 +184,7 @@ const introName = "Harshith R N";
       percent = next;
       count.textContent = next + "%";
       progressBar.hidden = next === 100;
-      dialog.style.setProperty("--progress", next / 100);
+      progressBar.style.setProperty("--progress", next / 100);
     }
     const frameEnd = 1400;
     const stages = [["frame", frameEnd], ["gather", 4100], ["characters", 4900], ["flow", 6700]];

@@ -20,4 +20,4 @@ export const posterSet = (images: { width: number; src: string }[]) =>
 
 // Keep the fine dot texture while limiting downloads on high-density phones.
 export const mobilePosterSet = (images: { width: number; src: string }[]) =>
-  posterSet(images.filter(image => image.width <= 680));
+  posterSet(images.filter(image => image.width <= 560));

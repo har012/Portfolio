@@ -3,11 +3,12 @@ import { terrainPaths } from "../lib/wire-terrain";
 const mesh = terrainPaths();
 ---
 
+<img class="resting-terrain" src="/journey-terrain.svg" alt="" loading="lazy" />
 <svg id="journey-terrain" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
-  {mesh.map((d, i) => <path d={d} opacity={.8 + .2 * i / (mesh.length - 1)} vector-effect="non-scaling-stroke" />)}
+  {mesh.map((_, i) => <path opacity={.8 + .2 * i / (mesh.length - 1)} vector-effect="non-scaling-stroke" />)}
 </svg>
 <style>
-  svg { position: absolute; left: 50%; transform: translateX(-50%); width: max(100%, 680px); height: 100%; fill: none; stroke: #9e060b; stroke-width: 1.5px; }
+  svg, .resting-terrain { position: absolute; left: 50%; transform: translateX(-50%); width: max(100%, 680px); height: 100%; fill: none; stroke: #9e060b; stroke-width: 1.5px; }
 </style>
 <script>
   import { terrainPaths } from "../lib/wire-terrain";
@@ -26,6 +27,7 @@ const mesh = terrainPaths();
     strength += (targetStrength - strength) * blend;
     const moving = Math.abs(targetX - x) + Math.abs(targetY - y) + Math.abs(targetStrength - strength) * 30 > .1;
     terrainPaths(x, y, moving ? strength : targetStrength).forEach((d, i) => paths[i].setAttribute("d", d));
+    (terrain.previousElementSibling as HTMLImageElement).hidden = true;
     frame = moving ? requestAnimationFrame(draw) : 0;
   }
   function schedule() {
@@ -51,7 +53,8 @@ const mesh = terrainPaths();
     if (reduce.matches) {
       cancelAnimationFrame(frame);
       frame = strength = targetStrength = 0;
-      terrainPaths().forEach((d, i) => paths[i].setAttribute("d", d));
+      paths.forEach(path => path.removeAttribute("d"));
+      (terrain.previousElementSibling as HTMLImageElement).hidden = false;
     }
   });
 </script>

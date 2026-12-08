@@ -41,6 +41,7 @@
     });
 
     const portraitFrame = dialog.querySelector<HTMLElement>("#portrait-frame")!;
+    let gatherBounds: DOMRect | undefined;
     const columns = 152;
     const gatherCanvas = document.createElement("canvas");
     const gatherContext = gatherCanvas.getContext("2d")!;
@@ -84,7 +85,7 @@
         gatherPixels = new Uint32Array(gatherImage.data.buffer);
       }
       gatherPixels.fill(0);
-      const rect = portraitFrame.getBoundingClientRect();
+      const rect = gatherBounds ??= portraitFrame.getBoundingClientRect();
       const p = progress ** 1.7;
       const spread = 1 - p * p * (3 - 2 * p);
       const turnX = spread * Math.cos(spread * .85);
@@ -117,14 +118,16 @@
       const w = dialog!.clientWidth, h = dialog!.clientHeight;
       if (!w || !h) return;
       if (width !== w || height !== h) {
+        gatherBounds = undefined;
         width = w;
         height = h;
         const ratio = Math.min(devicePixelRatio, 1.5);
         canvas!.width = Math.round(w * ratio);
         canvas!.height = Math.round(h * ratio);
         ctx!.setTransform(canvas!.width / w, 0, 0, canvas!.height / h, 0, 0);
-        surface.width = Math.max(1, Math.round(176 * w / Math.max(w, h)));
-        surface.height = Math.max(1, Math.round(176 * h / Math.max(w, h)));
+        const flowResolution = w <= 600 ? 96 : 144;
+        surface.width = Math.max(1, Math.round(flowResolution * w / Math.max(w, h)));
+        surface.height = Math.max(1, Math.round(flowResolution * h / Math.max(w, h)));
         pixels = liquid.createImageData(surface.width, surface.height);
       }
 
@@ -181,7 +184,8 @@
     }
 
     function animate(now: number) {
-      if (dialog!.dataset.opening === "gather" || now - lastDraw >= 50) {
+      const interval = dialog!.dataset.opening === "gather" ? 1000 / 32 : 50;
+      if (now - lastDraw >= interval) {
         time += Math.min(now - lastDraw, 100) / 1000;
         paint();
         lastDraw = now;
