@@ -3,6 +3,8 @@ import Terrain from "./Terrain.astro";
 import JourneyFlow from "./JourneyFlow.astro";
 import profile from "../data/profile.json";
 import JourneyBadge from "./JourneyBadge.astro";
+import dharwadCampus from "../assets/iiit-dharwad-journey.webp";
+import roorkeeCampus from "../assets/iit-roorkee-journey.webp";
 import dharwad from "../assets/ID card/IIIT Dharwad student ID card Front.png";
 import dharwadBack from "../assets/ID card/IIIT Dharwad student ID card Back.png";
 import aquaairx from "../assets/ID card/AquaAirX employment ID card Front.png";
@@ -11,9 +13,9 @@ import roorkeeBack from "../assets/ID card/IIT Roorkee student ID card Back.png"
 
 const [, college, intern, engineer, graduate] = profile.timeline;
 const stops = [
-  { image: dharwad, back: dharwadBack, rows: [college] },
+  { image: dharwad, back: dharwadBack, campus: dharwadCampus, rows: [college] },
   { image: aquaairx, rows: [intern, engineer] },
-  { image: roorkee, back: roorkeeBack, rows: [graduate] },
+  { image: roorkee, back: roorkeeBack, campus: roorkeeCampus, rows: [graduate] },
 ];
 ---
 
@@ -36,13 +38,15 @@ const stops = [
       <path pathLength="1" fill="none" stroke="url(#route-depth)" stroke-width="1.5" stroke-dasharray="1" />
     </svg>
     <ol class="stops">
-      {stops.map(({ image, back, rows }) => (
+      {stops.map(({ image, back, campus, rows }) => (
         <li>
           <div class="pass">
             <JourneyBadge front={image} back={back} place={rows[0][1]} />
           </div>
           <div class="station">
-            <h3>{rows[0][1]}</h3>
+            <h3>{campus ? <span class="campus-name" tabindex="0">{rows[0][1]}
+              <img src={campus.src} width={campus.width} height={campus.height} loading="lazy" alt={`${rows[0][1]} campus`} />
+            </span> : rows[0][1]}</h3>
             {rows.map(([date, , role]) => <p><span>{date}</span>{role}</p>)}
           </div>
         </li>
@@ -70,6 +74,13 @@ const stops = [
   .station p span { font: 10px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; }
   .station { padding-left: clamp(12px, 1.3vw, 23px); }
   .station h3 { font-size: clamp(32px, 4.6vw, 80px); letter-spacing: -.025em; }
+  .campus-name { position: relative; display: inline-block; }
+  .campus-name img { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(285px, 38vw); height: auto; border-radius: 10px; pointer-events: none; visibility: hidden; }
+  .campus-name:focus-visible img { visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .campus-name:hover img { transition: transform 180ms cubic-bezier(.2,.7,.25,1); }
+  }
+  @media (hover: hover) { .campus-name:hover img { visibility: visible; } }
   .station p { margin-top: .8em; max-width: 32ch; font-size: clamp(14px, 1.22vw, 20px); line-height: 1.35; }
   .station p span { display: block; color: var(--berry); margin-bottom: 3px; }
   .landscape { position: absolute; inset: auto 0 0; height: clamp(82px, 19svh, 190px); z-index: -1; pointer-events: none; }
@@ -102,6 +113,20 @@ const stops = [
 
 <script>
   const chapter = document.querySelector<HTMLElement>("#background")!;
+  for (const name of chapter.querySelectorAll<HTMLElement>(".campus-name")) {
+    const photo = name.querySelector("img")!;
+    name.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      const anchor = name.getBoundingClientRect();
+      // The flythrough scales the name and its preview together.
+      const scale = anchor.width / name.offsetWidth;
+      const width = photo.offsetWidth * scale, height = photo.offsetHeight * scale;
+      const left = Math.max(8, Math.min(event.clientX - width / 2, innerWidth - width - 8));
+      const top = event.clientY - height - 14 >= 8 ? event.clientY - height - 14 : event.clientY + 14;
+      photo.style.transform = `translate(${(left - anchor.right + width) / scale}px, ${(top - anchor.top + height) / scale + 8}px)`;
+    }, { passive: true });
+    name.addEventListener("pointerleave", () => photo.style.removeProperty("transform"));
+  }
   const stage = chapter.querySelector<HTMLElement>(".scene")!;
   const path = chapter.querySelector<SVGPathElement>(".route path")!;
   const cards = [...chapter.querySelectorAll<HTMLElement>(".pass")];
@@ -147,6 +172,7 @@ const stops = [
       card.style.transform = `translate(-50%, -50%) translateZ(${delta * 130}px) rotateZ(${-3 + delta * 12}deg) rotateY(${delta * 32}deg)`;
       const { x, y, depth } = project(i);
       const label = labels[i];
+      label.inert = entry * clamp((delta + 1.18) / .8) * clamp((1.05 - delta) / .48) === 0;
       label.style.left = x * 100 + "%";
       label.style.bottom = (1 - y) * 100 + "%";
       label.style.transform = `scale(${Math.min(1.16, .57 + .43 * depth)})`;
@@ -160,7 +186,10 @@ const stops = [
     chapter.toggleAttribute("data-flight", motion.matches);
     cards.forEach((card, i) => { card.inert = motion.matches && i !== 0; });
     if (motion.matches) drawJourney();
-    else [...cards, ...labels].forEach(el => el.removeAttribute("style"));
+    else {
+      labels.forEach(label => { label.inert = false; });
+      [...cards, ...labels].forEach(el => el.removeAttribute("style"));
+    }
   }
   motion.addEventListener("change", setMotion);
   window.addEventListener("scroll", requestDraw, { passive: true });

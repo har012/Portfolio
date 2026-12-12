@@ -1,5 +1,7 @@
 ---
 import profile from "../data/profile.json";
+import campus from "../assets/iit-roorkee-campus.webp";
+import SocialIcon from "./SocialIcon.astro";
 import { ridgeHeight } from "../lib/ridge";
 import Contours from "./Contours.astro";
 import WaterRipples from "./WaterRipples.astro";
@@ -55,21 +57,35 @@ import WorkButtonWeb from "./WorkButtonWeb.astro";
     >
     <div class="hero-notes">
       <div class="intro">
-        <div class="eyebrow location"><span></span>{profile.affiliation}</div><p
-        >
-          {profile.headline}
-        </p>
+        <span class="campus-preview" tabindex="0" role="img" aria-label="IIT Roorkee’s James Thomason Building">
+          <img class="campus-photo" src={campus.src} width={campus.width} height={campus.height} alt="" decoding="async" />
+          <img class="campus-enlarged" src={campus.src} width={campus.width} height={campus.height} alt="" />
+        </span>
+        <div>
+          <div class="eyebrow location"><span></span>{profile.affiliation}</div>
+          <p>{profile.headline}</p>
+        </div>
       </div>
       <div class="actions">
         <WorkButtonWeb><a href="#flight" class="action primary"
           >Explore my work <span aria-hidden="true">↘</span></a
         ></WorkButtonWeb><a class="secondary" href={profile.linkedin}
-          >Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+          ><SocialIcon brand="linkedin" /> Connect on LinkedIn <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>
 </section>
 <script>
+  const campus = document.querySelector<HTMLElement>(".campus-preview")!;
+  const enlarged = campus.querySelector<HTMLImageElement>(".campus-enlarged")!;
+  campus.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    const thumb = campus.getBoundingClientRect();
+    const x = Math.max(8, Math.min(event.clientX + 14, innerWidth - enlarged.offsetWidth - 8));
+    const y = Math.max(8, event.clientY - enlarged.offsetHeight - 14);
+    enlarged.style.transform = `translate(${x - thumb.left}px, ${y - thumb.top + enlarged.offsetHeight + 8}px)`;
+  }, { passive: true });
+  campus.addEventListener("pointerleave", () => enlarged.style.removeProperty("transform"));
   import "../scripts/hero-atmosphere";
   const replay = document.querySelector<HTMLButtonElement>("[data-replay-intro]")!;
   const label = replay.querySelector("span")!;
@@ -277,12 +293,41 @@ import WorkButtonWeb from "./WorkButtonWeb.astro";
     justify-content: space-between;
     gap: 22px;
   }
+  .intro {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1vw, 16px);
+  }
+  .campus-preview { position: relative; flex: none; }
+  .campus-photo {
+    display: block;
+    width: clamp(68px, 12vw, 158px);
+    height: auto;
+    border-radius: 10px;
+  }
+  .campus-enlarged {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    width: min(90vw, clamp(200px, 23vw, 310px));
+    height: auto;
+    border-radius: 10px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .campus-preview:focus-visible .campus-enlarged { opacity: 1; }
+  @media (hover: hover) {
+    .campus-preview:hover .campus-enlarged { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .campus-enlarged { transition: opacity 150ms ease, transform 180ms cubic-bezier(.2,.7,.25,1); }
+  }
   .location {
     display: flex;
     align-items: center;
     gap: 9px;
     color: var(--graphite);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.12em;
     margin-bottom: 12px;
   }

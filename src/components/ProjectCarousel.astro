@@ -1,4 +1,5 @@
 ---
+import SocialIcon from "./SocialIcon.astro";
 import ProjectVisual from "./ProjectVisual.astro";
 import TechStack from "./TechStack.astro";
 import archive from "../data/archive.json";
@@ -26,15 +27,16 @@ const cards = [
   <div class="gallery-head">
     <h2 id="projects-title">Public <em>projects</em></h2>
     <span class="count">{cards.length} repositories</span>
+    <button class="view-toggle" type="button" aria-controls="project-stage" hidden>List view</button>
   </div>
-  <div class="stage" aria-label="Project carousel">
+  <div class="stage" id="project-stage" aria-label="Project carousel">
     <div class="ring">
       {cards.map((card, i) => <a class="project-card" id={card.id} href={card.href} target="_blank" rel="noopener noreferrer"
         data-caption={card.caption} style={`--angle:${360 * i / cards.length}deg`} draggable="false">
         <div class="thumbnail"><ProjectVisual id={card.id}/></div>
         <div class="card-copy">
           <small>{card.category}</small><h3>{card.title}</h3><p>{card.description}</p>
-          <span class="repo">GitHub ↗</span>
+          <span class="repo"><SocialIcon brand="github" /> GitHub ↗</span>
         </div>
       </a>)}
     </div>
@@ -66,6 +68,17 @@ const cards = [
   .gallery h2 em { font-weight: normal; color: var(--graphite); }
   .count, .controls, .card-copy small, .repo, .preview-caption { font: 12px/1.35 var(--mono); }
   .count { color: var(--graphite); }
+  .gallery-head { flex-wrap: wrap; gap: 10px 16px; }
+  .gallery-head .count { margin-left: auto; }
+  .view-toggle { font: 12px var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; }
+  .view-toggle:is(:hover,:focus-visible) { border-color: var(--berry); }
+  .gallery[data-list] .ring { max-width: 1540px; margin: auto; grid-template-columns: 1fr; gap: 0; }
+  .gallery[data-list] .project-card { grid-template-columns: clamp(56px,8vw,96px) 1fr; gap: clamp(10px,2vw,28px); align-items: center; padding: 12px 0; background: transparent; border-width: 0 0 1px; border-radius: 0; }
+  .gallery[data-list] .thumbnail { height: clamp(44px,6vw,64px); border-radius: 4px; }
+  .gallery[data-list] .card-copy { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 0; }
+  .gallery[data-list] .card-copy :is(p,small) { display: none; }
+  .gallery[data-list] .card-copy h3 { font-size: clamp(18px,2vw,30px); }
+  .gallery[data-list] .repo { margin: 0; padding: 0; white-space: nowrap; }
   .ring { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 16px; padding-block: 20px; }
   .project-card { display: grid; grid-template-columns: 43% minmax(0,1fr); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); overflow: hidden; }
   .thumbnail { min-width: 0; overflow: hidden; }
@@ -117,6 +130,8 @@ const cards = [
   const ring = stage.querySelector<HTMLElement>(".ring")!;
   const cards = Array.from(ring.querySelectorAll<HTMLAnchorElement>(".project-card"));
   const controls = gallery.querySelector<HTMLElement>(".controls")!;
+  const viewToggle = gallery.querySelector<HTMLButtonElement>(".view-toggle")!;
+  let listView = false;
   const counter = controls.querySelector("output")!;
   const play = controls.querySelector<HTMLButtonElement>("[data-play]")!;
   const preview = gallery.querySelector<HTMLAnchorElement>(".preview")!;
@@ -150,7 +165,7 @@ const cards = [
   }
   function schedule() {
     const moving = destination !== null || (!showing && (playing || velocity !== 0));
-    if (visible && !document.hidden && !pressed && moving) {
+    if (!listView && visible && !document.hidden && !pressed && moving) {
       if (!frame) frame = requestAnimationFrame(tick);
     } else {
       cancelAnimationFrame(frame); frame = 0; lastTime = 0;
@@ -206,12 +221,27 @@ const cards = [
     schedule();
   }
   function measure() {
+    if (listView) return;
     radius = (cards[0].offsetWidth + Math.min(38, stage.clientWidth * .035)) / (2 * Math.tan(Math.PI / cards.length));
     ring.style.setProperty("--radius", radius + "px");
     paint();
   }
   gallery.dataset.carousel = "";
   controls.hidden = false;
+  viewToggle.hidden = false;
+  viewToggle.addEventListener("click", () => {
+    listView = !listView;
+    gallery.toggleAttribute("data-list", listView);
+    gallery.toggleAttribute("data-carousel", !listView);
+    controls.hidden = listView;
+    viewToggle.textContent = listView ? "Carousel view" : "List view";
+    stage.setAttribute("aria-label", listView ? "Project list" : "Project carousel");
+    velocity = 0;
+    destination = null;
+    closePreview();
+    if (listView) ring.style.removeProperty("transform");
+    else measure();
+  });
   measure();
   new ResizeObserver(() => { closePreview(); measure(); }).observe(stage);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(stage);
@@ -230,7 +260,10 @@ const cards = [
     });
     card.addEventListener("pointerleave", deferClose);
     card.addEventListener("focus", () => {
-      if (card.matches(":focus-visible") && !pressed) { turnTo(i, true); openPreview(card); }
+      if (card.matches(":focus-visible") && !pressed) {
+        if (!listView) turnTo(i, true);
+        openPreview(card);
+      }
     });
     card.addEventListener("blur", event => { if (event.relatedTarget !== preview) closePreview(); });
   }
@@ -238,6 +271,7 @@ const cards = [
   preview.addEventListener("pointerleave", deferClose);
   gallery.addEventListener("keydown", event => {
     if (event.key === "Escape") closePreview();
+    if (listView) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const next = (front + (event.key === "ArrowLeft" ? -1 : 1) + cards.length) % cards.length;
@@ -245,7 +279,7 @@ const cards = [
     }
   });
   stage.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (listView || !event.isPrimary || event.button !== 0) return;
     pressed = { id: event.pointerId, startX: event.clientX, x: event.clientX, time: event.timeStamp };
     dragged = false; velocity = 0; destination = null; schedule();
   });

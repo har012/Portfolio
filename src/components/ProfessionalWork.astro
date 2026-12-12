@@ -1,5 +1,6 @@
 ---
 import Flight from "./Flight";
+import SocialIcon from "./SocialIcon.astro";
 import { source } from "../lib/content";
 ---
 
@@ -27,7 +28,7 @@ import { source } from "../lib/content";
         <p>Software Developer Intern <span>→</span> Software Development Engineer I</p>
       </div>
       <div class="work-links">
-        <a href={source("aquaairx").url}>LinkedIn ↗</a>
+        <a href={source("aquaairx").url}><SocialIcon brand="linkedin" /> LinkedIn ↗</a>
         <a href="/projects/aquaairx.md">Markdown ↗</a>
       </div>
     </header>

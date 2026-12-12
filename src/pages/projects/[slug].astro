@@ -1,4 +1,5 @@
 ---
+import SocialIcon from "../../components/SocialIcon.astro";
 import { render } from "astro:content";
 import Page from "../../layouts/Page.astro";
 import { projects, source } from "../../lib/content";
@@ -34,7 +35,7 @@ const { record } = Astro.props,
         <SmallExhibit id={record.id} client:visible />
       )
     }<Content /><footer>
-      <a href={evidence.url}>{evidence.label} ↗</a><a
+      <a href={evidence.url}>{new URL(evidence.url).hostname === "github.com" && <SocialIcon brand="github" />} {evidence.label} ↗</a><a
         href={"/projects/" + record.id + ".md"}>Read as Markdown</a>
     </footer>
   </main><footer class="case-footer">

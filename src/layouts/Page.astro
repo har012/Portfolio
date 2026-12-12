@@ -47,7 +47,8 @@ const portraits = home ? await posterImages() : [];
           location.hash!=="#portrait")document.documentElement.classList.add("reading");
         </script>
       )
-    }<link rel="icon" href="/favicon.svg" type="image/svg+xml" /><title>{title}</title><meta
+    }<link rel="icon" href={import.meta.env.BASE_URL.replace(/\/?$/, "/") + "favicon.ico"} sizes="16x16 32x32 48x48" />
+    <link rel="icon" href={import.meta.env.BASE_URL.replace(/\/?$/, "/") + "favicon.svg"} type="image/svg+xml" sizes="any" /><title>{title}</title><meta
       name="description"
       content={description}
     /><link rel="canonical" href={canonical} /><meta

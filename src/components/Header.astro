@@ -106,6 +106,21 @@ import { spring } from "motion";
     color: var(--paper);
     pointer-events: none;
   }
+  .mast::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--home-bg) 68%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--home-text) 12%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+  }
+  :global(html.reading) .mast::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mast::before { transition: opacity .3s ease; }
+  }
   #destination {
     position: absolute;
     left: var(--gutter);
